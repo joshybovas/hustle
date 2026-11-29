@@ -1,0 +1,35 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Hustle",
+  "identifier": "hustle.men",
+  "build": {
+    "beforeDevCommand": "bun run dev --mode men",
+    "beforeBuildCommand": "bun run build:men"
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "Hustle",
+        "width": 1200,
+        "height": 760,
+        "minWidth": 960,
+        "minHeight": 640,
+        "resizable": true,
+        "center": true,
+        "titleBarStyle": "Overlay",
+        "hiddenTitle": true,
+        "backgroundColor": "#000000"
+      }
+    ]
+  },
+  "bundle": {
+    "icon": [
+      "icons/men/32x32.png",
+      "icons/men/128x128.png",
+      "icons/men/128x128@2x.png",
+      "icons/men/icon.icns",
+      "icons/men/icon.ico"
+    ]
+  }
+}

@@ -1,0 +1,192 @@
+:root[data-variant="women"] {
+  --font: -apple-system, BlinkMacSystemFont, "Segoe UI Variable Text", "Segoe UI",
+    system-ui, "Helvetica Neue", sans-serif;
+  --radius-card: 20px;
+  --radius-control: 14px;
+  --radius-cell: 10px;
+  --card-blur: blur(18px) saturate(1.45);
+  --hairline: rgba(58, 18, 48, 0.1);
+  --hairline-strong: rgba(58, 18, 48, 0.2);
+  --text: #3a1230;
+  --text-2: #7d3f63;
+  --text-3: #a07587;
+  --accent: #d6317a;
+  --accent-soft: rgba(214, 49, 122, 0.18);
+  --accent-text: #b3225f;
+  --on-accent: #ffffff;
+  --danger: #b02a4b;
+  --surface-1: rgba(255, 255, 255, 0.5);
+  --surface-2: rgba(255, 255, 255, 0.34);
+  --surface-3: rgba(255, 255, 255, 0.62);
+  --surface-elevated: rgba(255, 253, 254, 0.94);
+  --shadow: 0 18px 44px rgba(90, 30, 70, 0.14);
+  --bg: #fbf6f3;
+  --bg-gradient: radial-gradient(120% 100% at 0% 0%, #fbe3ec 0%, #f3e4f7 42%, #fce9dc 100%);
+}
+
+:root[data-variant="women"][data-theme="blush"] {
+  --accent: #d6317a;
+  --accent-soft: rgba(214, 49, 122, 0.18);
+  --accent-text: #b3225f;
+  --bg-gradient: radial-gradient(120% 100% at 0% 0%, #fbe3ec 0%, #f3e4f7 42%, #fce9dc 100%);
+}
+
+:root[data-variant="women"][data-theme="lavender"] {
+  --accent: #7b5cd6;
+  --accent-soft: rgba(123, 92, 214, 0.18);
+  --accent-text: #61429f;
+  --bg-gradient: radial-gradient(120% 100% at 0% 0%, #eae4fb 0%, #f3e7f7 45%, #e6e8fb 100%);
+}
+
+:root[data-variant="women"][data-theme="sage"] {
+  --accent: #4f8a6b;
+  --accent-soft: rgba(79, 138, 107, 0.18);
+  --accent-text: #3c6b52;
+  --bg-gradient: radial-gradient(120% 100% at 0% 0%, #e3efe4 0%, #f2f4e9 45%, #fbeedf 100%);
+}
+
+:root[data-variant="women"][data-theme="darkRose"] {
+  --text: #fceff4;
+  --text-2: #e2b6cb;
+  --text-3: #b78a9f;
+  --accent: #ff6fa5;
+  --accent-soft: rgba(255, 111, 165, 0.22);
+  --accent-text: #ffa8cb;
+  --on-accent: #2a0a1e;
+  --danger: #ff8fa8;
+  --hairline: rgba(255, 255, 255, 0.12);
+  --hairline-strong: rgba(255, 255, 255, 0.24);
+  --surface-1: rgba(255, 255, 255, 0.08);
+  --surface-2: rgba(255, 255, 255, 0.06);
+  --surface-3: rgba(255, 255, 255, 0.14);
+  --surface-elevated: rgba(44, 14, 33, 0.96);
+  --bg: #2c0d24;
+  --bg-gradient: radial-gradient(120% 100% at 0% 0%, #3d122f 0%, #4a1536 45%, #26091d 100%);
+  --shadow: 0 18px 44px rgba(0, 0, 0, 0.4);
+}
+
+:root[data-variant="women"] body {
+  background: var(--bg);
+  background-image: var(--bg-gradient);
+  background-attachment: fixed;
+  background-repeat: no-repeat;
+  background-size: cover;
+}
+
+:root[data-variant="women"] .app {
+  background: transparent;
+}
+
+:root[data-variant="women"] .main {
+  background: transparent;
+}
+
+:root[data-variant="women"] .rail {
+  background: rgba(255, 255, 255, 0.28);
+  backdrop-filter: blur(16px) saturate(1.3);
+  -webkit-backdrop-filter: blur(16px) saturate(1.3);
+  border-right: 1px solid var(--hairline);
+}
+
+:root[data-variant="women"][data-theme="darkRose"] .rail {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+/* pills for buttons and chips */
+:root[data-variant="women"] .btn,
+:root[data-variant="women"] .preset-chip,
+:root[data-variant="women"] .day-chip,
+:root[data-variant="women"] .undo-pill {
+  border-radius: 999px;
+}
+
+:root[data-variant="women"] .day-chip {
+  width: 26px;
+  height: 26px;
+}
+
+:root[data-variant="women"] .icon-btn {
+  border-radius: 999px;
+}
+
+:root[data-variant="women"] .habit-icon-btn {
+  border-radius: 10px;
+}
+
+:root[data-variant="women"] .card {
+  background: var(--surface-1);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.4) inset;
+}
+
+:root[data-variant="women"][data-theme="darkRose"] .card {
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.08) inset;
+}
+
+/* reduce effects: flat translucent surfaces, no blur */
+:root[data-variant="women"][data-reduce-effects="true"] {
+  --card-blur: none;
+  --surface-1: rgba(255, 255, 255, 0.74);
+  --surface-2: rgba(255, 255, 255, 0.55);
+  --surface-3: rgba(255, 255, 255, 0.85);
+  --surface-elevated: #fffafc;
+}
+
+:root[data-variant="women"][data-reduce-effects="true"][data-theme="darkRose"] {
+  --surface-1: rgba(255, 255, 255, 0.12);
+  --surface-2: rgba(255, 255, 255, 0.08);
+  --surface-3: rgba(255, 255, 255, 0.2);
+  --surface-elevated: #341026;
+}
+
+:root[data-variant="women"][data-reduce-effects="true"] .rail {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  background: rgba(255, 255, 255, 0.6);
+}
+
+:root[data-variant="women"][data-reduce-effects="true"][data-theme="darkRose"] .rail {
+  background: rgba(44, 13, 36, 0.9);
+}
+
+:root[data-variant="women"][data-reduce-effects="true"] .modal,
+:root[data-variant="women"][data-reduce-effects="true"] .sheet,
+:root[data-variant="women"][data-reduce-effects="true"] .popover {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+:root[data-variant="women"] .modal,
+:root[data-variant="women"] .sheet,
+:root[data-variant="women"] .popover {
+  backdrop-filter: blur(22px) saturate(1.4);
+  -webkit-backdrop-filter: blur(22px) saturate(1.4);
+  border: 1px solid var(--hairline);
+}
+
+/* selection uses round swatches; no gradient fills on cards, rings or bars */
+:root[data-variant="women"] .ring-fill,
+:root[data-variant="women"] .mini-bar-fill,
+:root[data-variant="women"] .wb-fill,
+:root[data-variant="women"] .cc-fill {
+  background-image: none;
+  fill: none;
+}
+
+:root[data-variant="women"] .wb-fill,
+:root[data-variant="women"] .mini-bar-fill,
+:root[data-variant="women"] .cc-fill {
+  background-color: var(--accent);
+}
+
+:root[data-variant="women"] .chart-line.line-mood {
+  stroke: var(--accent);
+}
+
+:root[data-variant="women"] .look-preview {
+  border-radius: 22px;
+}
+
+:root[data-variant="women"] .setup {
+  background-image: var(--bg-gradient);
+  background-size: cover;
+}

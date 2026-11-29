@@ -1,0 +1,81 @@
+name: Build installers
+
+# Both Hustle variants are built on each platform, so one run produces the four
+# installers from the PRD: Windows .msi/.exe and macOS .dmg, each for men and
+# women. Builds are unsigned; macOS needs a right-click > Open on first launch.
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: ${{ matrix.label }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: Windows · men
+            os: windows-latest
+            variant: men
+            rust_targets: x86_64-pc-windows-msvc
+          - label: Windows · women
+            os: windows-latest
+            variant: women
+            rust_targets: x86_64-pc-windows-msvc
+          - label: macOS · men
+            os: macos-latest
+            variant: men
+            rust_targets: aarch64-apple-darwin,x86_64-apple-darwin
+          - label: macOS · women
+            os: macos-latest
+            variant: women
+            rust_targets: aarch64-apple-darwin,x86_64-apple-darwin
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          # A single universal .dmg covers Intel and Apple silicon Macs.
+          targets: ${{ matrix.rust_targets }}
+
+      - name: Cache Rust build
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: "src-tauri -> target"
+
+      - name: Install JS dependencies
+        run: bun install --frozen-lockfile
+
+      # The npm scripts build, then copy the bundles into release/<variant>
+      # because both variants are named Hustle and share bundle file names.
+      - name: Build ${{ matrix.variant }} (Windows MSI + NSIS)
+        if: runner.os == 'Windows'
+        run: bun run tauri:build:${{ matrix.variant }}
+
+      - name: Build ${{ matrix.variant }} (macOS DMG)
+        if: runner.os == 'macOS'
+        run: |
+          bun run tauri build --config src-tauri/tauri.${{ matrix.variant }}.conf.json --target universal-apple-darwin
+          bun tools/collect-installers.mjs ${{ matrix.variant }}
+
+      - name: Upload installers
+        uses: actions/upload-artifact@v4
+        with:
+          name: hustle-${{ matrix.variant }}-${{ runner.os }}
+          path: release/${{ matrix.variant }}/*
+          if-no-files-found: error
+          retention-days: 14

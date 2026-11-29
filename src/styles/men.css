@@ -1,0 +1,64 @@
+:root[data-variant="men"] {
+  --bg: #000000;
+  --surface-1: #0a0a0a;
+  --surface-2: #121212;
+  --surface-3: #1a1a1a;
+  --surface-elevated: #141414;
+  --hairline: rgba(255, 255, 255, 0.08);
+  --hairline-strong: rgba(255, 255, 255, 0.16);
+  --text: #f5f5f5;
+  --text-2: #a1a1a1;
+  --text-3: #6b6b6b;
+  --accent: #e3b84a;
+  --accent-soft: rgba(227, 184, 74, 0.18);
+  --accent-text: #e3b84a;
+  --on-accent: #120d00;
+  --danger: #e0705f;
+  --radius-card: 8px;
+  --radius-control: 6px;
+  --radius-cell: 4px;
+  --card-blur: none;
+  --shadow: 0 18px 46px rgba(0, 0, 0, 0.66);
+}
+
+:root[data-variant="men"] body {
+  background: #000000;
+}
+
+:root[data-variant="men"] .card {
+  background: var(--surface-1);
+}
+
+:root[data-variant="men"] .rail {
+  background: #000000;
+}
+
+/* rectangles, never pills */
+:root[data-variant="men"] .btn {
+  border-radius: 8px;
+}
+
+:root[data-variant="men"] .preset-chip {
+  border-radius: 8px;
+}
+
+:root[data-variant="men"] .theme-dot,
+:root[data-variant="men"] .undo-pill {
+  border-radius: 8px;
+}
+
+:root[data-variant="men"] .sheet {
+  border-radius: 8px 8px 0 0;
+}
+
+:root[data-variant="men"] .look-preview {
+  background: #0a0a0a;
+}
+
+:root[data-variant="men"] .cell[data-state="missed"] {
+  background: #171717;
+}
+
+:root[data-variant="men"] .analysis-row .mini-bar {
+  background: rgba(255, 255, 255, 0.07);
+}

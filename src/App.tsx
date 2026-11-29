@@ -1,0 +1,147 @@
+import { useEffect, useRef, useState } from "react";
+import { StoreProvider, useStore } from "./lib/store";
+import { IS_WOMEN, VARIANT } from "./lib/variant";
+import { startOfWeek } from "./lib/date";
+import type { Habit, Route } from "./lib/types";
+import { Rail } from "./components/Rail";
+import { Dashboard } from "./components/Dashboard";
+import { Setup } from "./components/Setup";
+import { HabitEditor } from "./components/HabitEditor";
+import { WeeklyReview } from "./components/WeeklyReview";
+import { Burst } from "./components/Confetti";
+import { HabitsScreen } from "./components/screens/HabitsScreen";
+import { MoodScreen } from "./components/screens/MoodScreen";
+import { YearScreen } from "./components/screens/YearScreen";
+import { DivineScreen } from "./components/screens/DivineScreen";
+import { SettingsScreen } from "./components/screens/SettingsScreen";
+
+function Shell() {
+  const { state, today, actions } = useStore();
+  const [route, setRoute] = useState<Route>("dashboard");
+  const [editor, setEditor] = useState<{ open: boolean; habit: Habit | null }>({
+    open: false,
+    habit: null,
+  });
+  const [review, setReview] = useState(false);
+  const [burst, setBurst] = useState<"confetti" | "sparkles" | null>(null);
+  const shownWeek = useRef("");
+
+  useEffect(() => {
+    const root = document.documentElement;
+    root.dataset.variant = VARIANT;
+    root.dataset.theme = state.settings.theme;
+    root.dataset.reduceEffects = String(state.settings.reduceEffects);
+    root.dataset.platform = /Mac/i.test(navigator.userAgent) ? "macos" : "windows";
+  }, [state.settings.theme, state.settings.reduceEffects]);
+
+  /* weekly review: automatically once per week, reopenable any time */
+  const week = startOfWeek(today);
+  useEffect(() => {
+    if (!state.setupComplete) return;
+    if (state.settings.lastReviewWeek === week) return;
+    if (shownWeek.current === week) return;
+    shownWeek.current = week;
+    if (state.habits.length) setReview(true);
+    actions.patchSettings({ lastReviewWeek: week });
+  }, [week, state.setupComplete, state.settings.lastReviewWeek, state.habits.length, actions]);
+
+  useEffect(() => {
+    if (route === "divine" && !(IS_WOMEN && state.settings.divineEnabled)) {
+      setRoute("dashboard");
+    }
+  }, [route, state.settings.divineEnabled]);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const mod = e.metaKey || e.ctrlKey;
+      if (!mod) return;
+      const target = e.target as HTMLElement | null;
+      if (target && ["INPUT", "TEXTAREA"].includes(target.tagName) && e.key.toLowerCase() !== "n") {
+        return;
+      }
+      if (e.key.toLowerCase() === "n") {
+        e.preventDefault();
+        setEditor({ open: true, habit: null });
+      } else if (e.key === ",") {
+        e.preventDefault();
+        setRoute("settings");
+      } else if (e.key.toLowerCase() === "z") {
+        e.preventDefault();
+        actions.undo();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [actions]);
+
+  if (!state.setupComplete) {
+    return (
+      <div className="app app-setup">
+        <Setup />
+      </div>
+    );
+  }
+
+  const openEditor = (habit: Habit | null) => setEditor({ open: true, habit });
+  const closeEditor = () => setEditor({ open: false, habit: null });
+
+  return (
+    <div className="app">
+      <Rail
+        route={route}
+        onNavigate={setRoute}
+        divine={IS_WOMEN && state.settings.divineEnabled}
+        onSecret={() => setBurst(IS_WOMEN ? "sparkles" : "confetti")}
+      />
+
+      <main className="main">
+        <div className="screen-frame" key={route}>
+          {route === "dashboard" ? (
+            <Dashboard
+              onOpenReview={() => setReview(true)}
+              onEditHabit={openEditor}
+              onAddHabit={() => openEditor(null)}
+            />
+          ) : null}
+          {route === "habits" ? (
+            <HabitsScreen onEdit={openEditor} onAdd={() => openEditor(null)} />
+          ) : null}
+          {route === "mood" ? <MoodScreen /> : null}
+          {route === "year" ? <YearScreen /> : null}
+          {route === "divine" ? <DivineScreen /> : null}
+          {route === "settings" ? <SettingsScreen /> : null}
+        </div>
+      </main>
+
+      <HabitEditor open={editor.open} habit={editor.habit} onClose={closeEditor} />
+      <WeeklyReview open={review} onClose={() => setReview(false)} />
+
+      {burst ? <Burst kind={burst} onDone={() => setBurst(null)} /> : null}
+    </div>
+  );
+}
+
+export default function App() {
+  return (
+    <StoreProvider>
+      <Shell />
+      <UndoPill />
+    </StoreProvider>
+  );
+}
+
+function UndoPill() {
+  const { notice, actions } = useStore();
+  if (!notice?.canUndo) return null;
+  return (
+    <div className="undo-pill" role="status">
+      <span>{notice.text}.</span>
+      <button type="button" className="undo-action" onClick={actions.undo}>
+        Undo
+      </button>
+      <button type="button" className="undo-close" aria-label="Dismiss" onClick={actions.dismissNotice}>
+        ×
+      </button>
+    </div>
+  );
+}

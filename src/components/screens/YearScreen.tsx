@@ -1,0 +1,75 @@
+import { useStore } from "../../lib/store";
+import { MONTH_SHORT, parseISO } from "../../lib/date";
+import { rangeStats } from "../../lib/score";
+import { percent } from "../../lib/format";
+import { ColumnChart } from "../Charts";
+
+export function YearScreen() {
+  const { state, today } = useStore();
+  const year = parseISO(today).getFullYear();
+  const currentMonth = parseISO(today).getMonth();
+
+  const values: number[] = [];
+  let total = 0;
+  let totalDone = 0;
+  let totalScheduled = 0;
+
+  for (let m = 0; m <= 11; m += 1) {
+    const start = `${year}-${String(m + 1).padStart(2, "0")}-01`;
+    const endOfMonth = new Date(year, m + 1, 0).getDate();
+    const end = `${year}-${String(m + 1).padStart(2, "0")}-${String(endOfMonth).padStart(2, "0")}`;
+    const stop = m > currentMonth ? start : m === currentMonth ? today : end;
+    const stats = m > currentMonth ? { scheduled: 0, done: 0, rate: 0 } : rangeStats(state, start, stop);
+    values.push(stats.rate);
+    total += stats.rate;
+    totalDone += stats.done;
+    totalScheduled += stats.scheduled;
+  }
+
+  const scored = values.slice(0, currentMonth + 1);
+  const bestValue = Math.max(...scored);
+  const bestIndex = values.indexOf(bestValue);
+  const average = scored.length ? total / scored.length : 0;
+
+  return (
+    <div className="screen year-screen">
+      <header className="page-head">
+        <div>
+          <h1 className="page-title">{year}</h1>
+          <p className="card-sub">Twelve months by consistency</p>
+        </div>
+        <span className="card-sub tabular">
+          {percent(totalDone, totalScheduled)}% overall
+        </span>
+      </header>
+
+      <section className="card">
+        <header className="card-head">
+          <h2 className="card-title">Months</h2>
+          <span className="card-sub tabular">
+            {bestValue > 0 ? `Best ${MONTH_SHORT[bestIndex]}` : "No data yet"}
+          </span>
+        </header>
+        <ColumnChart values={values} labels={MONTH_SHORT} highlight={bestValue > 0 ? bestIndex : undefined} />
+      </section>
+
+      <section className="card">
+        <header className="card-head">
+          <h2 className="card-title">Totals</h2>
+        </header>
+        <dl className="review-grid">
+          <div className="review-stat">
+            <dt>Average consistency</dt>
+            <dd className="tabular">{percent(average, 1)}%</dd>
+          </div>
+          <div className="review-stat">
+            <dt>Scheduled days done</dt>
+            <dd className="tabular">
+              {totalDone}/{totalScheduled}
+            </dd>
+          </div>
+        </dl>
+      </section>
+    </div>
+  );
+}

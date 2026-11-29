@@ -1,0 +1,35 @@
+{
+  "name": "hustle",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Hustle — a quiet month-at-a-glance habit tracker for the desktop",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build --mode men",
+    "build:men": "tsc --noEmit && vite build --mode men",
+    "build:women": "tsc --noEmit && vite build --mode women",
+    "typecheck": "tsc --noEmit",
+    "preview": "vite preview",
+    "tauri": "tauri",
+    "tauri:dev:men": "tauri dev --config src-tauri/tauri.men.conf.json",
+    "tauri:dev:women": "tauri dev --config src-tauri/tauri.women.conf.json",
+    "tauri:build:men": "tauri build --config src-tauri/tauri.men.conf.json && bun tools/collect-installers.mjs men",
+    "tauri:build:women": "tauri build --config src-tauri/tauri.women.conf.json && bun tools/collect-installers.mjs women"
+  },
+  "dependencies": {
+    "@tauri-apps/api": "^2.13.0",
+    "@tauri-apps/plugin-notification": "^2.8.1",
+    "lucide-react": "^1.84.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.13.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@vitejs/plugin-react": "^4.3.4",
+    "typescript": "^5.7.0",
+    "vite": "^6.0.0"
+  }
+}
