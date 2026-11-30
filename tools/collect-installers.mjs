@@ -18,6 +18,10 @@ const outDir = join(root, "release", variant);
 /** Platform bundle folders hold the installers; only files are collected. */
 const folders = ["msi", "nsis", "dmg", "appimage", "deb", "rpm"];
 
+// The dmg folder also holds the disk image helper script and the icon Tauri uses
+// to build it, so filter on the installer extensions rather than taking all.
+const installerExtensions = [".msi", ".exe", ".dmg", ".appimage", ".deb", ".rpm"];
+
 /**
  * A native build writes to target/release/bundle. A build with --target (for
  * example the macOS universal build) writes to target/<triple>/release/bundle.
@@ -42,6 +46,7 @@ for (const bundleRoot of bundleRoots()) {
     const dir = join(bundleRoot, folder);
     if (!existsSync(dir)) continue;
     for (const name of readdirSync(dir)) {
+      if (!installerExtensions.some((ext) => name.toLowerCase().endsWith(ext))) continue;
       const file = join(dir, name);
       if (!statSync(file).isFile()) continue;
       const mtime = statSync(file).mtimeMs;
