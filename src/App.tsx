@@ -77,6 +77,7 @@ function Shell() {
   if (!state.setupComplete) {
     return (
       <div className="app app-setup">
+        <div className="window-drag" data-tauri-drag-region aria-hidden="true" />
         <Setup />
       </div>
     );
@@ -87,6 +88,7 @@ function Shell() {
 
   return (
     <div className="app">
+      <div className="window-drag" data-tauri-drag-region aria-hidden="true" />
       <Rail
         route={route}
         onNavigate={setRoute}

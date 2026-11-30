@@ -109,11 +109,16 @@ jobs:
           # same code path as double-clicking the app.
           /Applications/Hustle.app/Contents/MacOS/hustle > /tmp/hustle-app.log 2>&1 &
           PID=$!
-          sleep 12
+          sleep 8
+          # Bring the window to the front the way double-clicking the app does:
+          # macOS hides the native window buttons while a window is unfocused, so
+          # an unfocused screenshot would show the app with no traffic lights.
+          open -a /Applications/Hustle.app || echo "open -a failed"
+          sleep 6
 
           STATUS=0
           if kill -0 "$PID" 2>/dev/null; then
-            echo "app still running after 12s (pid $PID) — launch ok"
+            echo "app still running (pid $PID) — launch ok"
           else
             set +e
             wait "$PID"
