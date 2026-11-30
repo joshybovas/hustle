@@ -3,8 +3,16 @@ name: Build installers
 # Both Hustle variants are built on each platform, so one run produces the four
 # installers from the PRD: Windows .msi/.exe and macOS .dmg, each for men and
 # women. Builds are unsigned; macOS needs a right-click > Open on first launch.
+#
+# Run it manually (Actions > Build installers > Run workflow) or by pushing a
+# v* tag. Tick "debug" on a manual run to get an SSH shell on the runner.
 on:
   workflow_dispatch:
+    inputs:
+      debug:
+        description: "Pause on a tmate SSH session for live debugging"
+        type: boolean
+        default: false
   push:
     tags:
       - "v*"
@@ -72,6 +80,69 @@ jobs:
           bun run tauri build --config src-tauri/tauri.${{ matrix.variant }}.conf.json --target universal-apple-darwin
           bun tools/collect-installers.mjs ${{ matrix.variant }}
 
+      # Installs the dmg on the runner and starts the app, so a broken bundle
+      # (bad icon, missing web assets, crash on launch) fails the run here
+      # instead of on someone's Mac. Headless: the window is never looked at.
+      - name: Smoke test the macOS app
+        if: runner.os == 'macOS'
+        run: |
+          set -uo pipefail
+          VARIANT="${{ matrix.variant }}"
+          # The collector flattens installers into release/<variant>/.
+          DMG=$(ls release/"$VARIANT"/*.dmg | head -n1)
+          echo "dmg: $DMG"
+
+          hdiutil attach "$DMG" -nobrowse -quiet -mountpoint /tmp/hustle-mnt
+          ls -la /tmp/hustle-mnt
+          cp -R /tmp/hustle-mnt/Hustle.app /Applications/
+          hdiutil detach /tmp/hustle-mnt -quiet || true
+          xattr -dr com.apple.quarantine /Applications/Hustle.app || true
+
+          echo "--- Info.plist ---"
+          /usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" /Applications/Hustle.app/Contents/Info.plist
+          /usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" /Applications/Hustle.app/Contents/Info.plist
+          echo "--- signature (expected: unsigned/ad-hoc) ---"
+          codesign -dv /Applications/Hustle.app 2>&1 | head -5 || true
+
+          # Launch the binary directly so its stdout/stderr is captured; Tauri
+          # resolves Contents/Resources from the executable path, so this is the
+          # same code path as double-clicking the app.
+          /Applications/Hustle.app/Contents/MacOS/hustle > /tmp/hustle-app.log 2>&1 &
+          PID=$!
+          sleep 12
+
+          STATUS=0
+          if kill -0 "$PID" 2>/dev/null; then
+            echo "app still running after 12s (pid $PID) — launch ok"
+          else
+            set +e
+            wait "$PID"
+            echo "app exited early with status $?"
+            STATUS=1
+            set -e
+          fi
+
+          # Best effort: the runner may have no screen recording permission.
+          screencapture -x /tmp/hustle-screen.png || echo "screencapture unavailable"
+
+          kill "$PID" 2>/dev/null || true
+          sleep 2
+
+          mkdir -p smoke
+          cp /tmp/hustle-app.log smoke/app.log 2>/dev/null || true
+          cp /tmp/hustle-screen.png smoke/screenshot.png 2>/dev/null || true
+          /usr/bin/log show --predicate 'process == "hustle"' --last 3m --style compact > smoke/system.log 2>/dev/null || true
+          {
+            echo "--- Application Support ---"
+            ls -la "$HOME/Library/Application Support/hustle.$VARIANT" 2>&1 || true
+            echo "--- LaunchAgents ---"
+            ls -la "$HOME/Library/LaunchAgents" 2>&1 || true
+          } >> smoke/app.log
+
+          echo "--- app.log (tail) ---"
+          tail -30 smoke/app.log || true
+          exit $STATUS
+
       - name: Upload installers
         uses: actions/upload-artifact@v4
         with:
@@ -79,3 +150,20 @@ jobs:
           path: release/${{ matrix.variant }}/*
           if-no-files-found: error
           retention-days: 14
+
+      - name: Upload smoke test output
+        if: always() && runner.os == 'macOS'
+        uses: actions/upload-artifact@v4
+        with:
+          name: hustle-${{ matrix.variant }}-macos-smoke
+          path: smoke/
+          if-no-files-found: warn
+          retention-days: 14
+
+      # Manual runs with "debug" ticked stop here and print an SSH command.
+      # Attach with your GitHub account's key; the job waits until you exit.
+      - name: Live debug shell
+        if: inputs.debug
+        uses: mxschmitt/action-tmate@v3
+        with:
+          limit-access-to-actor: true

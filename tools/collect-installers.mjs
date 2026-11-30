@@ -12,25 +12,49 @@ if (variant !== "men" && variant !== "women") {
 }
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const bundleRoot = join(root, "src-tauri", "target", "release", "bundle");
+const targetRoot = join(root, "src-tauri", "target");
 const outDir = join(root, "release", variant);
 
 /** Platform bundle folders hold the installers; only files are collected. */
 const folders = ["msi", "nsis", "dmg", "appimage", "deb", "rpm"];
 
-const collected = [];
-for (const folder of folders) {
-  const dir = join(bundleRoot, folder);
-  if (!existsSync(dir)) continue;
-  for (const name of readdirSync(dir)) {
-    const file = join(dir, name);
-    if (!statSync(file).isFile()) continue;
-    collected.push({ file, name });
+/**
+ * A native build writes to target/release/bundle. A build with --target (for
+ * example the macOS universal build) writes to target/<triple>/release/bundle.
+ * Look in both, so the same script works for every platform.
+ */
+function bundleRoots() {
+  const roots = [join(targetRoot, "release", "bundle")];
+  if (existsSync(targetRoot)) {
+    for (const name of readdirSync(targetRoot)) {
+      const candidate = join(targetRoot, name, "release", "bundle");
+      if (existsSync(candidate)) roots.push(candidate);
+    }
+  }
+  return roots;
+}
+
+// Newest file wins, so stale output from an earlier build never shadows the
+// installers that were just produced.
+const latest = new Map();
+for (const bundleRoot of bundleRoots()) {
+  for (const folder of folders) {
+    const dir = join(bundleRoot, folder);
+    if (!existsSync(dir)) continue;
+    for (const name of readdirSync(dir)) {
+      const file = join(dir, name);
+      if (!statSync(file).isFile()) continue;
+      const mtime = statSync(file).mtimeMs;
+      const seen = latest.get(name);
+      if (!seen || seen.mtime <= mtime) latest.set(name, { file, mtime });
+    }
   }
 }
 
+const collected = [...latest.entries()].map(([name, { file }]) => ({ file, name }));
+
 if (collected.length === 0) {
-  console.error(`No bundles found in ${bundleRoot}. Build the ${variant} app first.`);
+  console.error(`No bundles found under ${targetRoot}. Build the ${variant} app first.`);
   process.exit(1);
 }
 
