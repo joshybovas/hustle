@@ -1,0 +1,197 @@
+/* Brand and floating glass navigation ------------------------------------ */
+
+.brand-row {
+  display: flex;
+  align-items: center;
+  min-height: 20px;
+}
+
+.logo {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.logo-word {
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.logo:hover .logo-word {
+  color: var(--text-2);
+}
+
+.logo-detail {
+  position: relative;
+  top: -3px;
+  display: grid;
+  place-items: center;
+  color: var(--accent-text);
+  animation: detail-in 320ms var(--ease);
+}
+
+.logo-hat {
+  width: 13px;
+  height: 10px;
+}
+
+.logo-spark {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  opacity: 0.65;
+}
+
+@keyframes detail-in {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
+/* The row is invisible and ignores the pointer: content shows through the gaps
+   and stays clickable, and the buttons take input themselves. */
+.navrow {
+  position: sticky;
+  top: 16px;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.nav-pill {
+  position: relative;
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 13px;
+  border-radius: 999px;
+  border: 1px solid var(--nav-border, var(--hairline));
+  background: var(--nav-bg, rgba(255, 255, 255, 0.06));
+  color: var(--text-2);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  -webkit-backdrop-filter: blur(20px) saturate(1.4);
+  backdrop-filter: blur(20px) saturate(1.4);
+  transition: background 120ms var(--ease), border-color 200ms var(--ease),
+    color 200ms var(--ease), transform 120ms var(--ease);
+}
+
+.nav-pill:hover {
+  background: var(--nav-bg-hover, rgba(255, 255, 255, 0.11));
+  color: var(--text);
+}
+
+.nav-pill:active {
+  transform: scale(0.97);
+}
+
+.nav-pill:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.nav-pill[data-active="true"] {
+  background: var(--nav-active-bg, rgba(227, 184, 74, 0.1));
+  border-color: var(--nav-active-border, var(--accent));
+  color: var(--nav-active-text, var(--accent));
+}
+
+.nav-label {
+  max-width: 0;
+  opacity: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  transition: max-width 200ms var(--ease), opacity 200ms var(--ease);
+}
+
+.nav-pill[data-active="true"] .nav-label {
+  max-width: 110px;
+  opacity: 1;
+}
+
+.nav-tip {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 50%;
+  transform: translate(-50%, -4px);
+  padding: 4px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--hairline);
+  background: var(--surface-elevated);
+  color: var(--text);
+  font-size: 12px;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 120ms var(--ease), transform 120ms var(--ease);
+  box-shadow: var(--shadow);
+  z-index: 40;
+}
+
+.nav-pill:hover .nav-tip,
+.nav-pill:focus-visible .nav-tip {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.nav-pill[data-active="true"] .nav-tip {
+  display: none;
+}
+
+/* No blur available, or the reader asked for flat surfaces. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .nav-pill {
+    background: var(--nav-fallback, var(--surface-2));
+  }
+}
+
+:root[data-reduce-effects="true"] .nav-pill {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  background: var(--nav-fallback, var(--surface-2));
+}
+
+:root[data-reduce-effects="true"] .nav-pill[data-active="true"] {
+  background: var(--nav-active-fallback, var(--nav-active-bg));
+}
+
+@media (max-width: 720px) {
+  .nav-pill {
+    padding: 0 11px;
+  }
+
+  .nav-pill[data-active="true"] .nav-label {
+    max-width: 0;
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-pill,
+  .nav-label,
+  .nav-tip {
+    transition: none;
+  }
+
+  .screen-frame {
+    animation: fade-in 200ms linear;
+  }
+
+  .wheel-track {
+    transition: none;
+  }
+}

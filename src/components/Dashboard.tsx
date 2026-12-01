@@ -43,6 +43,8 @@ import { Bar, LineChart, Ring, WeekBars } from "./Charts";
 import { Matrix } from "./Matrix";
 import { TodayChecklist } from "./TodayChecklist";
 import { IconButton } from "./ui";
+import { Logo } from "./Logo";
+import { NavRow } from "./NavRow";
 
 type Props = {
   onOpenReview: () => void;
@@ -143,6 +145,10 @@ export function Dashboard({ onOpenReview, onEditHabit, onAddHabit }: Props) {
 
   return (
     <div className="dash">
+      <div className="brand-row">
+        <Logo />
+      </div>
+
       <header className="dash-head">
         <p className="greet">
           {greeting(now.getHours())}
@@ -164,6 +170,8 @@ export function Dashboard({ onOpenReview, onEditHabit, onAddHabit }: Props) {
         </div>
         {IS_WOMEN ? <p className="affirmation">{affirmationFor(today)}</p> : null}
       </header>
+
+      <NavRow />
 
       {whyVisible ? (
         <div className="why-line" role="status">

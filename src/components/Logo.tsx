@@ -1,65 +1,57 @@
 import { useCallback, useRef } from "react";
-import { Heart, Snowflake, Sparkles } from "lucide-react";
+import { Flower2, Leaf, Snowflake, Sparkles, Sun } from "lucide-react";
+import { fireSeasonEffect, seasonOn } from "../lib/season";
 
-function seasonalDetail(date: Date) {
-  const m = date.getMonth() + 1;
-  const d = date.getDate();
-  if (m === 12 && d >= 26) return "sparkle";
-  if (m === 1 && d <= 2) return "sparkle";
-  if (m === 2 && d >= 7 && d <= 14) return "heart";
-  if (m === 10 && d >= 25) return "bat";
-  if (m === 12 && d >= 15 && d <= 25) return "snow";
-  return null;
-}
+const TAPS_FOR_SECRET = 10;
 
-function Bat() {
+/** The little seasonal flourish that rides next to the wordmark. */
+function Hat() {
   return (
-    <svg viewBox="0 0 16 8" className="logo-detail-svg" aria-hidden="true" fill="currentColor">
-      <path d="M8 1.2c.6 0 1 .5 1.1 1.1.9-.9 2-1.4 3.2-1.5-.6.6-.9 1.4-.9 2.2 0 .9.4 1.6 1 2.1-1.3 0-2.5-.4-3.4-1.2-.3.5-.6 1-.9 1.6-.3-.6-.6-1.1-.9-1.6-.9.8-2.1 1.2-3.4 1.2.6-.5 1-1.2 1-2.1 0-.8-.3-1.6-.9-2.2 1.2.1 2.3.6 3.2 1.5.1-.6.5-1.1.9-1.1Z" />
+    <svg viewBox="0 0 16 12" className="logo-hat" aria-hidden="true">
+      <path
+        d="M2.4 9.1c.4-3 2.6-5.4 5.6-5.4 2.4 0 4.2 1.3 4.9 3.3.5-.2 1 0 1.2.5.2.5-.1 1-.6 1.1-1 .3-2.2.4-3.3.4H3.6c-.7 0-1.3-.4-1.2-1.1Z"
+        fill="#c0313f"
+      />
+      <path d="M2.3 9.3h12" stroke="#f4f1ec" strokeWidth="1.6" strokeLinecap="round" />
+      <circle cx="12.6" cy="4.6" r="1.5" fill="#f4f1ec" />
     </svg>
   );
 }
 
-export function Logo({ onSecret }: { onSecret: () => void }) {
+function Detail() {
+  const season = seasonOn();
+  if (season === "christmas") return <Hat />;
+  if (season === "winter") return <Snowflake size={10} strokeWidth={1.5} />;
+  if (season === "spring") return <Flower2 size={10} strokeWidth={1.5} />;
+  if (season === "summer") return <Sun size={10} strokeWidth={1.5} />;
+  return <Leaf size={10} strokeWidth={1.5} />;
+}
+
+export function Logo() {
   const taps = useRef(0);
   const reset = useRef<number | null>(null);
-  const detail = seasonalDetail(new Date());
 
   const handleTap = useCallback(() => {
     taps.current += 1;
-    if (taps.current >= 5) {
+    if (taps.current >= TAPS_FOR_SECRET) {
       taps.current = 0;
-      onSecret();
+      if (reset.current) window.clearTimeout(reset.current);
+      fireSeasonEffect();
       return;
     }
     if (reset.current) window.clearTimeout(reset.current);
     reset.current = window.setTimeout(() => {
       taps.current = 0;
-    }, 1400);
-  }, [onSecret]);
+    }, 2000);
+  }, []);
 
   return (
     <button type="button" className="logo" onClick={handleTap} aria-label="Hustle">
-      <span className="logo-mark" aria-hidden="true">
-        <i />
-        <i />
-        <i />
-        <i />
-      </span>
       <span className="logo-word">Hustle</span>
-      {detail ? (
-        <span className="logo-detail" data-kind={detail} aria-hidden="true">
-          {detail === "heart" ? (
-            <Heart size={9} strokeWidth={1.5} />
-          ) : detail === "snow" ? (
-            <Snowflake size={9} strokeWidth={1.5} />
-          ) : detail === "bat" ? (
-            <Bat />
-          ) : (
-            <Sparkles size={9} strokeWidth={1.5} />
-          )}
-        </span>
-      ) : null}
+      <span className="logo-detail" data-season={seasonOn()} aria-hidden="true">
+        <Detail />
+        <Sparkles className="logo-spark" size={6} strokeWidth={1.5} aria-hidden="true" />
+      </span>
     </button>
   );
 }

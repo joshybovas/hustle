@@ -3,6 +3,8 @@ import { MONTH_SHORT, parseISO } from "../../lib/date";
 import { rangeStats } from "../../lib/score";
 import { percent } from "../../lib/format";
 import { ColumnChart } from "../Charts";
+import { Logo } from "../Logo";
+import { NavRow } from "../NavRow";
 
 export function YearScreen() {
   const { state, today } = useStore();
@@ -33,6 +35,10 @@ export function YearScreen() {
 
   return (
     <div className="screen year-screen">
+      <div className="brand-row">
+        <Logo />
+      </div>
+
       <header className="page-head">
         <div>
           <h1 className="page-title">{year}</h1>
@@ -42,6 +48,8 @@ export function YearScreen() {
           {percent(totalDone, totalScheduled)}% overall
         </span>
       </header>
+
+      <NavRow />
 
       <section className="card">
         <header className="card-head">

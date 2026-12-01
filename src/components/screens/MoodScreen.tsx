@@ -3,6 +3,8 @@ import { useStore } from "../../lib/store";
 import { MONTH_NAMES, monthDates, parseISO, weekdayOf } from "../../lib/date";
 import { completionOn } from "../../lib/score";
 import { LineChart } from "../Charts";
+import { Logo } from "../Logo";
+import { NavRow } from "../NavRow";
 
 function Slider({
   label,
@@ -60,6 +62,10 @@ export function MoodScreen() {
 
   return (
     <div className="screen mood-screen">
+      <div className="brand-row">
+        <Logo />
+      </div>
+
       <header className="page-head">
         <div>
           <h1 className="page-title">Mood</h1>
@@ -69,6 +75,8 @@ export function MoodScreen() {
         </div>
         <span className="card-sub tabular">{weekdayOf(today) >= 0 ? "Today" : ""}</span>
       </header>
+
+      <NavRow />
 
       <section className="card">
         <header className="card-head">

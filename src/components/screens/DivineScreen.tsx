@@ -16,6 +16,8 @@ import {
 } from "../../lib/date";
 import { Modal } from "../Overlay";
 import { IconButton } from "../ui";
+import { Logo } from "../Logo";
+import { NavRow } from "../NavRow";
 
 function shortDate(date: string): string {
   const d = parseISO(date);
@@ -81,6 +83,10 @@ export function DivineScreen() {
 
   return (
     <div className="screen divine-screen">
+      <div className="brand-row">
+        <Logo />
+      </div>
+
       <header className="page-head">
         <div>
           <h1 className="page-title">Divine</h1>
@@ -95,6 +101,8 @@ export function DivineScreen() {
           </IconButton>
         </div>
       </header>
+
+      <NavRow />
 
       <div className="divine-stats">
         <div className="stat-tile">

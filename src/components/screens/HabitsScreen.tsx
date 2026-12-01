@@ -7,6 +7,8 @@ import { daysFor } from "../../lib/score";
 import { HABIT_ICONS, ICON_NAMES, habitIcon } from "../../lib/icons";
 import { Modal, Popover } from "../Overlay";
 import { IconButton } from "../ui";
+import { Logo } from "../Logo";
+import { NavRow } from "../NavRow";
 
 export function HabitsScreen({
   onEdit,
@@ -45,6 +47,10 @@ export function HabitsScreen({
 
   return (
     <div className="screen habits-screen">
+      <div className="brand-row">
+        <Logo />
+      </div>
+
       <header className="page-head">
         <div>
           <h1 className="page-title">Habits</h1>
@@ -57,6 +63,8 @@ export function HabitsScreen({
           Add habit
         </button>
       </header>
+
+      <NavRow />
 
       {active.length === 0 ? (
         <section className="card empty-block">

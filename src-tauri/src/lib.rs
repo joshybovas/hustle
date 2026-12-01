@@ -10,6 +10,8 @@ use std::sync::Mutex;
 use std::time::Duration;
 
 use chrono::{Local, Timelike};
+#[cfg(target_os = "windows")]
+use std::os::windows::process::CommandExt;
 use serde::{Deserialize, Serialize};
 use tauri::menu::{Menu, MenuItem};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
@@ -193,8 +195,20 @@ fn spawn_reminder(app: AppHandle) {
         }
 
         let now = Local::now();
-        let hhmm = format!("{:02}:{:02}", now.hour(), now.minute());
-        if hhmm != time {
+        let now_minutes = now.hour() as i64 * 60 + now.minute() as i64;
+        // Fire for up to 90 minutes after the chosen time, so a sleeping or
+        // closed app still gets today's reminder once it wakes up.
+        let Some((hour_text, minute_text)) = time.split_once(':') else {
+            continue;
+        };
+        let (Ok(want_h), Ok(want_m)) = (
+            hour_text.parse::<i64>(),
+            minute_text.parse::<i64>(),
+        ) else {
+            continue;
+        };
+        let want_minutes = want_h * 60 + want_m;
+        if now_minutes < want_minutes || now_minutes - want_minutes > 90 {
             continue;
         }
 
@@ -234,12 +248,16 @@ fn set_autostart(app: AppHandle, enabled: bool) -> Result<(), String> {
     #[cfg(target_os = "windows")]
     {
         let key = r"HKCU\Software\Microsoft\Windows\CurrentVersion\Run";
+        // CREATE_NO_WINDOW: `reg` is a console program and would otherwise
+        // flash a command prompt every time the setting is written.
+        const CREATE_NO_WINDOW: u32 = 0x0800_0000;
         if enabled {
             let quoted = format!("\"{}\"", exe.display());
             let status = std::process::Command::new("reg")
                 .args([
                     "add", key, "/v", &id, "/t", "REG_SZ", "/d", &quoted, "/f",
                 ])
+                .creation_flags(CREATE_NO_WINDOW)
                 .status()
                 .map_err(|e| e.to_string())?;
             if !status.success() {
@@ -248,6 +266,7 @@ fn set_autostart(app: AppHandle, enabled: bool) -> Result<(), String> {
         } else {
             let _ = std::process::Command::new("reg")
                 .args(["delete", key, "/v", &id, "/f"])
+                .creation_flags(CREATE_NO_WINDOW)
                 .status();
         }
     }
@@ -285,6 +304,11 @@ fn set_autostart(app: AppHandle, enabled: bool) -> Result<(), String> {
 
 pub fn run() {
     tauri::Builder::default()
+        // Must be registered first: a second launch focuses the running app
+        // instead of opening another copy.
+        .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
+            show_main(app);
+        }))
         .plugin(tauri_plugin_notification::init())
         .manage(Reminder(Mutex::new(ReminderState::default())))
         .invoke_handler(tauri::generate_handler![

@@ -114,12 +114,10 @@ dd {
 /* ---------------------------------------------------------------- layout */
 
 .app {
-  display: grid;
-  grid-template-columns: 64px minmax(0, 1fr);
+  display: block;
   height: 100vh;
   background: var(--bg);
 }
-
 .app-setup {
   grid-template-columns: 1fr;
 }
@@ -144,21 +142,32 @@ dd {
 
 
 .main {
+  height: 100%;
   overflow-y: auto;
   overflow-x: hidden;
-  padding: 24px 28px 40px;
+  padding: 0 28px 40px;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
 }
 
+.main::-webkit-scrollbar {
+  display: none;
+}
+
+.screen-frame {}
+
 .screen-frame {
-  animation: screen-in 320ms var(--ease);
+  animation: screen-in 200ms cubic-bezier(0.2, 0.8, 0.2, 1);
   max-width: 1220px;
   margin: 0 auto;
+  padding-top: 24px;
 }
 
 @keyframes screen-in {
   from {
     opacity: 0;
-    transform: translateY(6px);
+  }
+}
   }
 }
 
@@ -192,150 +201,6 @@ dd {
 }
 
 /* rail ------------------------------------------------------------------ */
-
-.rail {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  align-items: center;
-  padding: 14px 0 16px;
-  border-right: 1px solid var(--hairline);
-  background: var(--surface-1);
-  z-index: 5;
-}
-
-.rail-top,
-.rail-bottom {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  width: 100%;
-}
-
-.rail-item {
-  position: relative;
-  width: 36px;
-  height: 36px;
-  border: 0;
-  border-radius: var(--radius-control);
-  background: transparent;
-  color: var(--text-3);
-  display: grid;
-  place-items: center;
-  cursor: pointer;
-  transition: background 120ms var(--ease), color 120ms var(--ease),
-    transform 120ms var(--ease);
-}
-
-.rail-item:hover {
-  background: var(--surface-3);
-  color: var(--text-2);
-}
-
-.rail-item:active {
-  transform: scale(0.97);
-}
-
-.rail-item[data-active="true"] {
-  background: var(--surface-3);
-  color: var(--accent-text);
-}
-
-.rail-tip {
-  position: absolute;
-  left: calc(100% + 8px);
-  top: 50%;
-  transform: translateY(-50%) translateX(-4px);
-  background: var(--surface-elevated);
-  border: 1px solid var(--hairline);
-  color: var(--text);
-  font-size: 12px;
-  padding: 4px 8px;
-  border-radius: 6px;
-  white-space: nowrap;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 120ms var(--ease), transform 120ms var(--ease);
-  z-index: 40;
-  box-shadow: var(--shadow);
-}
-
-.rail-item:hover .rail-tip,
-.rail-item:focus-visible .rail-tip {
-  opacity: 1;
-  transform: translateY(-50%) translateX(0);
-}
-
-/* logo ------------------------------------------------------------------ */
-
-.logo {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  padding: 2px 0 14px;
-  background: none;
-  border: 0;
-  color: var(--text);
-  cursor: pointer;
-}
-
-.logo-mark {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 2px;
-  width: 18px;
-  height: 18px;
-}
-
-.logo-mark i {
-  background: var(--text-3);
-  border-radius: 1.5px;
-  transition: background 200ms var(--ease);
-}
-
-.logo-mark i:first-child {
-  background: var(--accent);
-}
-
-.logo:hover .logo-mark i {
-  background: var(--text-2);
-}
-
-.logo:hover .logo-mark i:first-child {
-  background: var(--accent);
-}
-
-.logo-word {
-  font-size: 9px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--text-3);
-}
-
-.logo-detail {
-  position: absolute;
-  top: -4px;
-  right: 4px;
-  color: var(--accent-text);
-  display: grid;
-  place-items: center;
-  animation: detail-in 320ms var(--ease);
-}
-
-.logo-detail-svg {
-  width: 9px;
-  height: 6px;
-}
-
-@keyframes detail-in {
-  from {
-    opacity: 0;
-    transform: scale(0.6);
-  }
-}
 
 /* ---------------------------------------------------------------- buttons */
 
@@ -1933,6 +1798,11 @@ dd {
   animation: stage-in 320ms var(--ease);
   overflow-y: auto;
   padding: 12px 0;
+  scrollbar-width: none;
+}
+
+.setup-stage::-webkit-scrollbar {
+  display: none;
 }
 
 @keyframes stage-in {
@@ -2107,27 +1977,25 @@ dd {
 }
 
 .wheel-col {
+  position: relative;
   height: 100%;
   width: 62px;
-  overflow-y: auto;
-  scroll-snap-type: y mandatory;
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  scrollbar-width: none;
-  padding: 60px 0;
+  overflow: hidden;
+  outline: none;
   mask-image: linear-gradient(to bottom, transparent, #000 22%, #000 78%, transparent);
   -webkit-mask-image: linear-gradient(to bottom, transparent, #000 22%, #000 78%, transparent);
 }
 
-.wheel-col::-webkit-scrollbar {
-  display: none;
+.wheel-track {
+  display: flex;
+  flex-direction: column;
+  transition: transform 200ms var(--ease);
+  will-change: transform;
 }
 
 .wheel-item {
   flex: 0 0 36px;
   height: 36px;
-  scroll-snap-align: center;
   border: 0;
   border-radius: 6px;
   background: transparent;
@@ -2147,19 +2015,6 @@ dd {
   background: var(--surface-3);
   color: var(--text);
   font-weight: 500;
-}
-
-.wheel-hairline {
-  position: absolute;
-  left: 8px;
-  right: 8px;
-  top: 50%;
-  height: 36px;
-  transform: translateY(-50%);
-  border-top: 1px solid var(--hairline);
-  border-bottom: 1px solid var(--hairline);
-  pointer-events: none;
-  border-radius: 6px;
 }
 
 .wheel-colon {
@@ -2727,11 +2582,6 @@ dd {
     animation-iteration-count: 1 !important;
     transition-duration: 1ms !important;
   }
-}
-
-/* macOS: the overlay title bar puts the traffic lights over the rail */
-:root[data-platform="macos"] .rail {
-  padding-top: 42px;
 }
 
 :root[data-platform="macos"] .setup-top {

@@ -41,6 +41,13 @@ export async function requestNotifications(): Promise<NotificationState> {
   }
 }
 
+/** Grants OS permission before a reminder is armed, once per launch. */
+export async function ensureNotifications(): Promise<NotificationState> {
+  const current = await resolveNotificationState();
+  if (current === "granted" || current === "unsupported") return current;
+  return requestNotifications();
+}
+
 /** Sends the reminder schedule to the Rust timer. */
 export async function pushReminder(time: string, body: string): Promise<void> {
   if (inTauri) {

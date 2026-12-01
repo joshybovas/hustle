@@ -11,7 +11,7 @@ import {
 import type { Cycle, Habit, Settings, State, Theme } from "./types";
 import { startOfWeek, todayISO } from "./date";
 import { loadRaw, saveRaw } from "./storage";
-import { pushAutostart, pushReminder } from "./native";
+import { ensureNotifications, pushAutostart, pushReminder } from "./native";
 import { isDone, scheduledOn } from "./score";
 import { useNow } from "./motion";
 import { IS_WOMEN } from "./variant";
@@ -171,6 +171,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const today = [now.getFullYear(), String(now.getMonth() + 1).padStart(2, "0"), String(now.getDate()).padStart(2, "0")].join("-");
 
   const undoRef = useRef<State | null>(null);
+  const stateRef = useRef<State | null>(null);
+  stateRef.current = state;
   const [canUndo, setCanUndo] = useState(false);
   const noticeTimer = useRef<number | null>(null);
 
@@ -211,16 +213,28 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       .map((h) => h.name);
   }, [state, today]);
 
-  useEffect(() => {
-    if (!state || !state.setupComplete) return;
-    const body = state.settings.reminderEnabled ? openToday.join(", ") : "";
-    void pushReminder(state.settings.reminderTime, body);
-  }, [state?.setupComplete, state?.settings.reminderEnabled, state?.settings.reminderTime, openToday, state]);
+  /* Only these fields matter; keying on the whole state made every click
+     rewrite the login item and re-arm the reminder. */
+  const reminderBody = state?.settings.reminderEnabled ? openToday.join(", ") : "";
+  const reminderTime = state?.settings.reminderTime ?? "";
+  const setupComplete = state?.setupComplete ?? false;
+
+  const askedPermission = useRef(false);
 
   useEffect(() => {
-    if (!state) return;
-    void pushAutostart(state.settings.startAtLogin);
-  }, [state?.settings.startAtLogin, state]);
+    if (!setupComplete || !reminderBody) return;
+    if (!askedPermission.current) {
+      askedPermission.current = true;
+      void ensureNotifications();
+    }
+    void pushReminder(reminderTime, reminderBody);
+  }, [setupComplete, reminderTime, reminderBody]);
+
+  const startAtLogin = state?.settings.startAtLogin ?? false;
+
+  useEffect(() => {
+    void pushAutostart(startAtLogin);
+  }, [startAtLogin]);
 
   const flash = useCallback((text: string, canUndoIt: boolean) => {
     setNotice({ text, canUndo: canUndoIt });
@@ -231,12 +245,13 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   /** Captures the pre-mutation state so the notice can undo it. */
   const snapshot = useCallback(
     (label: string) => {
-      if (!state) return;
-      undoRef.current = state;
+      const current = stateRef.current;
+      if (!current) return;
+      undoRef.current = current;
       setCanUndo(true);
       flash(label, true);
     },
-    [state, flash],
+    [flash],
   );
 
   const actions = useMemo<Actions>(() => {
@@ -448,8 +463,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       },
 
       replaceAll(next) {
-        undoRef.current = state ?? null;
-        setCanUndo(!!state);
+        const current = stateRef.current;
+        undoRef.current = current ?? null;
+        setCanUndo(!!current);
         setState(stamp({ ...next, setupComplete: true }));
         flash("Backup restored", true);
       },
@@ -467,7 +483,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         setNotice(null);
       },
     };
-  }, [flash, snapshot, state, today]);
+  }, [flash, snapshot, today]);
 
   const done = useMemo(() => {
     const set = new Set<string>();

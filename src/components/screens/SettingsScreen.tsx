@@ -7,6 +7,8 @@ import { timeLabel } from "../../lib/date";
 import { TimeWheel } from "../TimePicker";
 import { Modal } from "../Overlay";
 import { Toggle } from "../ui";
+import { Logo } from "../Logo";
+import { NavRow } from "../NavRow";
 
 const THEMES: { id: Theme; label: string }[] = [
   { id: "blush", label: "Blush" },
@@ -18,6 +20,7 @@ const THEMES: { id: Theme; label: string }[] = [
 export function SettingsScreen() {
   const { state, today, actions } = useStore();
   const [timeOpen, setTimeOpen] = useState(false);
+  const [draftTime, setDraftTime] = useState(state.settings.reminderTime);
   const [why, setWhy] = useState(state.settings.why);
   const [includeDivine, setIncludeDivine] = useState(false);
   const [pending, setPending] = useState<State | null>(null);
@@ -55,12 +58,18 @@ export function SettingsScreen() {
 
   return (
     <div className="screen settings-screen">
+      <div className="brand-row">
+        <Logo />
+      </div>
+
       <header className="page-head">
         <div>
           <h1 className="page-title">Settings</h1>
           <p className="card-sub">Everything stays on this computer</p>
         </div>
       </header>
+
+      <NavRow />
 
       <section className="card settings-card">
         <h2 className="section-title">Reminders</h2>
@@ -69,7 +78,14 @@ export function SettingsScreen() {
             <p className="row-label">Reminder time</p>
             <p className="card-sub">One notification a day, listing what is still open</p>
           </div>
-          <button type="button" className="btn btn-secondary" onClick={() => setTimeOpen(true)}>
+          <button
+            type="button"
+            className="btn btn-secondary"
+            onClick={() => {
+              setDraftTime(state.settings.reminderTime);
+              setTimeOpen(true);
+            }}
+          >
             {timeLabel(state.settings.reminderTime)}
           </button>
         </div>
@@ -225,13 +241,20 @@ export function SettingsScreen() {
         <h2 className="modal-title" id="reminder-title">
           Reminder time
         </h2>
-        <TimeWheel
-          value={state.settings.reminderTime}
-          onChange={(next) => actions.patchSettings({ reminderTime: next })}
-        />
+        <TimeWheel value={draftTime} onChange={setDraftTime} />
         <div className="modal-actions">
-          <button type="button" className="btn btn-primary" onClick={() => setTimeOpen(false)}>
-            Done
+          <button type="button" className="btn btn-quiet" onClick={() => setTimeOpen(false)}>
+            Cancel
+          </button>
+          <button
+            type="button"
+            className="btn btn-primary"
+            onClick={() => {
+              actions.patchSettings({ reminderTime: draftTime });
+              setTimeOpen(false);
+            }}
+          >
+            Save
           </button>
         </div>
       </Modal>

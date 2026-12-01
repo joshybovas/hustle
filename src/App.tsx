@@ -1,9 +1,11 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { StoreProvider, useStore } from "./lib/store";
 import { IS_WOMEN, VARIANT } from "./lib/variant";
 import { startOfWeek } from "./lib/date";
 import type { Habit, Route } from "./lib/types";
-import { Rail } from "./components/Rail";
+import { NavProvider } from "./lib/nav";
+import type { BurstKind } from "./lib/season";
+import { onSeasonEffect } from "./lib/season";
 import { Dashboard } from "./components/Dashboard";
 import { Setup } from "./components/Setup";
 import { HabitEditor } from "./components/HabitEditor";
@@ -23,7 +25,7 @@ function Shell() {
     habit: null,
   });
   const [review, setReview] = useState(false);
-  const [burst, setBurst] = useState<"confetti" | "sparkles" | null>(null);
+  const [burst, setBurst] = useState<BurstKind | null>(null);
   const shownWeek = useRef("");
 
   useEffect(() => {
@@ -33,6 +35,8 @@ function Shell() {
     root.dataset.reduceEffects = String(state.settings.reduceEffects);
     root.dataset.platform = /Mac/i.test(navigator.userAgent) ? "macos" : "windows";
   }, [state.settings.theme, state.settings.reduceEffects]);
+
+  useEffect(() => onSeasonEffect(setBurst), []);
 
   /* weekly review: automatically once per week, reopenable any time */
   const week = startOfWeek(today);
@@ -74,6 +78,15 @@ function Shell() {
     return () => window.removeEventListener("keydown", onKey);
   }, [actions]);
 
+  const nav = useMemo(
+    () => ({
+      route,
+      go: (next: Route) => setRoute(next),
+      divine: IS_WOMEN && state.settings.divineEnabled,
+    }),
+    [route, state.settings.divineEnabled],
+  );
+
   if (!state.setupComplete) {
     return (
       <div className="app app-setup">
@@ -89,31 +102,26 @@ function Shell() {
   return (
     <div className="app">
       <div className="window-drag" data-tauri-drag-region aria-hidden="true" />
-      <Rail
-        route={route}
-        onNavigate={setRoute}
-        divine={IS_WOMEN && state.settings.divineEnabled}
-        onSecret={() => setBurst(IS_WOMEN ? "sparkles" : "confetti")}
-      />
-
-      <main className="main">
-        <div className="screen-frame" key={route}>
-          {route === "dashboard" ? (
-            <Dashboard
-              onOpenReview={() => setReview(true)}
-              onEditHabit={openEditor}
-              onAddHabit={() => openEditor(null)}
-            />
-          ) : null}
-          {route === "habits" ? (
-            <HabitsScreen onEdit={openEditor} onAdd={() => openEditor(null)} />
-          ) : null}
-          {route === "mood" ? <MoodScreen /> : null}
-          {route === "year" ? <YearScreen /> : null}
-          {route === "divine" ? <DivineScreen /> : null}
-          {route === "settings" ? <SettingsScreen /> : null}
-        </div>
-      </main>
+      <NavProvider value={nav}>
+        <main className="main">
+          <div className="screen-frame" key={route}>
+            {route === "dashboard" ? (
+              <Dashboard
+                onOpenReview={() => setReview(true)}
+                onEditHabit={openEditor}
+                onAddHabit={() => openEditor(null)}
+              />
+            ) : null}
+            {route === "habits" ? (
+              <HabitsScreen onEdit={openEditor} onAdd={() => openEditor(null)} />
+            ) : null}
+            {route === "mood" ? <MoodScreen /> : null}
+            {route === "year" ? <YearScreen /> : null}
+            {route === "divine" ? <DivineScreen /> : null}
+            {route === "settings" ? <SettingsScreen /> : null}
+          </div>
+        </main>
+      </NavProvider>
 
       <HabitEditor open={editor.open} habit={editor.habit} onClose={closeEditor} />
       <WeeklyReview open={review} onClose={() => setReview(false)} />
