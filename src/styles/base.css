@@ -124,23 +124,6 @@ dd {
   grid-template-columns: 1fr;
 }
 
-/* macOS draws the window buttons over the content (overlay title bar), so keep
-   a strip free for them — and give the window somewhere to be dragged by. */
-.window-drag {
-  display: none;
-}
-
-:root[data-platform="macos"] .window-drag {
-  display: block;
-  position: fixed;
-  inset: 0 0 auto 0;
-  height: 34px;
-  z-index: 8;
-}
-
-:root[data-platform="macos"] .app {
-  padding-top: 34px;
-}
 
 .main {
   overflow-y: auto;
