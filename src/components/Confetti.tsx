@@ -115,7 +115,16 @@ export function Burst({ kind, onDone }: { kind: BurstKind; onDone: () => void })
       return;
     }
 
-    const plan = PLANS[kind];
+    const plan = { ...PLANS[kind] };
+    // White on the pale themes is invisible; a cool tint keeps it readable.
+    const root = document.documentElement;
+    const paleTheme = root.dataset.variant === "women" && root.dataset.theme !== "darkRose";
+    if (kind === "snow" && paleTheme) {
+      plan.hue = [205, 215];
+      plan.saturation = 42;
+      plan.lightness = 82;
+      plan.alpha = 0.8;
+    }
     const shape = shapeFor(kind);
     const dpr = Math.min(2, window.devicePixelRatio || 1);
     const w = window.innerWidth;

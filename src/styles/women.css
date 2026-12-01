@@ -22,8 +22,8 @@
   --shadow: 0 18px 44px rgba(90, 30, 70, 0.14);
   --bg: #fbf6f3;
   --bg-gradient: radial-gradient(120% 100% at 0% 0%, #fbe3ec 0%, #f3e4f7 42%, #fce9dc 100%);
-  --nav-bg: rgba(255, 255, 255, 0.42);
-  --nav-bg-hover: rgba(255, 255, 255, 0.58);
+  --nav-bg: rgba(255, 255, 255, 0.36);
+  --nav-bg-hover: rgba(255, 255, 255, 0.5);
   --nav-border: rgba(58, 18, 48, 0.1);
   --nav-fallback: rgba(255, 255, 255, 0.85);
   --nav-active-bg: rgba(214, 49, 122, 0.14);

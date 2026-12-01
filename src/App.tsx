@@ -101,6 +101,9 @@ function Shell() {
 
   return (
     <div className="app">
+      {/* Behind the pages, in front of the window background, so the glass
+          buttons show the season through themselves. */}
+      {burst ? <Burst kind={burst} onDone={() => setBurst(null)} /> : null}
       <div className="window-drag" data-tauri-drag-region aria-hidden="true" />
       <NavProvider value={nav}>
         <main className="main">
@@ -125,8 +128,6 @@ function Shell() {
 
       <HabitEditor open={editor.open} habit={editor.habit} onClose={closeEditor} />
       <WeeklyReview open={review} onClose={() => setReview(false)} />
-
-      {burst ? <Burst kind={burst} onDone={() => setBurst(null)} /> : null}
     </div>
   );
 }
