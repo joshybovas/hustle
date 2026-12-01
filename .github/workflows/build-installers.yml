@@ -110,15 +110,12 @@ jobs:
           /Applications/Hustle.app/Contents/MacOS/hustle > /tmp/hustle-app.log 2>&1 &
           PID=$!
           sleep 8
-          # Bring the window to the front the way double-clicking the app does:
-          # macOS hides the native window buttons while a window is unfocused, so
-          # an unfocused screenshot would show the app with no traffic lights.
+          # Bring the window to the front the way double-clicking the app does.
           open -a /Applications/Hustle.app || echo "open -a failed"
           sleep 6
 
-          # Report what the window server thinks the window has. The native
-          # buttons are drawn by AppKit, not the webview, so on a headless
-          # runner this is the only way to tell "missing" from "unpainted".
+          # Ask the window server about the window: the buttons are drawn by
+          # AppKit, not the webview, so this is the only way to see where they are.
           PROC=""
           for P in Hustle hustle; do
             if [ "$(osascript -e "tell application \"System Events\" to (exists process \"$P\")" 2>/dev/null)" = "true" ]; then
@@ -134,6 +131,14 @@ jobs:
             osascript -e "tell application \"System Events\" to tell process \"$PROC\" to get name of every button of window 1" 2>&1 || echo "AX read failed"
             echo "--- window frame ---"
             osascript -e "tell application \"System Events\" to tell process \"$PROC\" to get {position, size} of window 1" 2>&1 || true
+            # The runner screen is 1024pt wide and the window opens at 1200pt, so
+            # macOS centres it with its left edge off-screen — taking the window
+            # buttons with it. Pull it fully on-screen before the screenshot.
+            osascript -e "tell application \"System Events\" to tell process \"$PROC\" to set position of window 1 to {0, 40}" 2>&1 || echo "move failed"
+            osascript -e "tell application \"System Events\" to tell process \"$PROC\" to set size of window 1 to {960, 640}" 2>&1 || echo "resize failed"
+            sleep 2
+            count=$(osascript -e "tell application \"System Events\" to tell process \"$PROC\" to count buttons of window 1" 2>/dev/null)
+            echo "window buttons: ${count:-unknown}"
           fi
 
           STATUS=0

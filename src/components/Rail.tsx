@@ -35,7 +35,7 @@ export function Rail({
   if (IS_WOMEN && divine) items.push({ route: "divine", label: "Divine", Icon: Flower2 });
 
   return (
-    <nav className="rail" aria-label="Main" data-tauri-drag-region>
+    <nav className="rail" aria-label="Main">
       <div className="rail-top">
         <Logo onSecret={onSecret} />
         {items.map(({ route: r, label, Icon }) => (
