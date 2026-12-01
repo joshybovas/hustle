@@ -15,7 +15,7 @@ use std::os::windows::process::CommandExt;
 use serde::{Deserialize, Serialize};
 use tauri::menu::{Menu, MenuItem};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
-use tauri::{AppHandle, LogicalSize, Manager, PhysicalPosition, WindowEvent};
+use tauri::{AppHandle, LogicalPosition, LogicalSize, Manager, WindowEvent};
 use tauri_plugin_notification::NotificationExt;
 
 /* ------------------------------------------------------------------ state */
@@ -32,13 +32,27 @@ struct ReminderState {
 
 struct Reminder(Mutex<ReminderState>);
 
-#[derive(Serialize, Deserialize)]
+/// Everything is stored in logical pixels, so moving between a Retina Mac
+/// and a scaled Windows display cannot inflate the window.
+#[derive(Clone, Serialize, Deserialize)]
 struct WindowState {
-    x: i32,
-    y: i32,
-    width: u32,
-    height: u32,
+    x: f64,
+    y: f64,
+    width: f64,
+    height: f64,
+    maximized: bool,
 }
+
+/// The last size and place of the un-maximised window, kept while it runs so
+/// quitting from a maximised window still remembers a sane restore size.
+struct WindowMemory(Mutex<Option<WindowState>>);
+
+const MIN_WIDTH: f64 = 960.0;
+const MIN_HEIGHT: f64 = 620.0;
+const DEFAULT_WIDTH: f64 = 1160.0;
+const DEFAULT_HEIGHT: f64 = 730.0;
+/// Breathing room between the window and the edge of the screen.
+const EDGE: f64 = 48.0;
 
 /* ---------------------------------------------------------------- storage */
 
@@ -82,49 +96,180 @@ fn set_reminder(state: tauri::State<'_, Reminder>, time: String, body: String) {
 
 /* --------------------------------------------------------------- window */
 
-fn save_window_state(app: &AppHandle) {
+fn read_window_state(app: &AppHandle) -> Option<WindowState> {
+    let path = data_file(app, "window.json").ok()?;
+    let raw = fs::read_to_string(path).ok()?;
+    serde_json::from_str(&raw).ok()
+}
+
+fn write_window_state(app: &AppHandle, state: &WindowState) {
+    let Ok(path) = data_file(app, "window.json") else {
+        return;
+    };
+    if let Some(parent) = path.parent() {
+        let _ = fs::create_dir_all(parent);
+    }
+    if let Ok(text) = serde_json::to_string(state) {
+        let _ = fs::write(path, text);
+    }
+}
+
+/// Where the window is right now, in logical pixels.
+fn geometry(win: &tauri::WebviewWindow) -> Option<WindowState> {
+    let scale = win.scale_factor().ok()?;
+    let position = win.outer_position().ok()?;
+    let size = win.outer_size().ok()?;
+    Some(WindowState {
+        x: position.x as f64 / scale,
+        y: position.y as f64 / scale,
+        width: size.width as f64 / scale,
+        height: size.height as f64 / scale,
+        maximized: win.is_maximized().unwrap_or(false),
+    })
+}
+
+fn remember_window(app: &AppHandle) {
     let Some(win) = app.get_webview_window("main") else {
         return;
     };
-    let (Ok(position), Ok(size)) = (win.outer_position(), win.outer_size()) else {
+    // While maximised the reported size is the whole screen, so the memory
+    // keeps the last ordinary size instead.
+    if win.is_maximized().unwrap_or(false) {
+        return;
+    }
+    let Some(state) = geometry(&win) else {
         return;
     };
-    let state = WindowState {
-        x: position.x,
-        y: position.y,
-        width: size.width,
-        height: size.height,
-    };
-    if let Ok(path) = data_file(app, "window.json") {
-        if let Some(parent) = path.parent() {
-            let _ = fs::create_dir_all(parent);
-        }
-        if let Ok(text) = serde_json::to_string(&state) {
-            let _ = fs::write(path, text);
+    if let Some(memory) = app.try_state::<WindowMemory>() {
+        if let Ok(mut slot) = memory.0.lock() {
+            *slot = Some(state);
         }
     }
 }
 
-fn restore_window(app: &AppHandle) {
-    let Ok(path) = data_file(app, "window.json") else {
-        return;
-    };
-    let Ok(raw) = fs::read_to_string(path) else {
-        return;
-    };
-    let Ok(state) = serde_json::from_str::<WindowState>(&raw) else {
-        return;
-    };
+fn save_window_state(app: &AppHandle) {
     let Some(win) = app.get_webview_window("main") else {
         return;
     };
-    if state.width >= 960 && state.height >= 640 {
-        let _ = win.set_size(LogicalSize::new(state.width as f64, state.height as f64));
+    let maximized = win.is_maximized().unwrap_or(false);
+    let remembered = app
+        .try_state::<WindowMemory>()
+        .and_then(|memory| memory.0.lock().ok().and_then(|slot| slot.clone()));
+
+    let state = if maximized {
+        remembered.map(|mut state| {
+            state.maximized = true;
+            state
+        })
+    } else {
+        geometry(&win)
+    };
+
+    if let Some(state) = state {
+        write_window_state(app, &state);
     }
-    let on_screen = state.x > -4000 && state.y > -4000 && state.x < 12000 && state.y < 12000;
-    if on_screen {
-        let _ = win.set_position(PhysicalPosition::new(state.x, state.y));
+}
+
+/// Work areas of every screen, in logical pixels: x, y, width, height.
+fn work_areas(app: &AppHandle) -> Vec<(f64, f64, f64, f64)> {
+    let mut areas = Vec::new();
+    if let Ok(monitors) = app.available_monitors() {
+        for monitor in monitors {
+            let scale = monitor.scale_factor();
+            let area = monitor.work_area();
+            areas.push((
+                area.position.x as f64 / scale,
+                area.position.y as f64 / scale,
+                area.size.width as f64 / scale,
+                area.size.height as f64 / scale,
+            ));
+        }
     }
+    areas
+}
+
+/// True when enough of the saved window still lands on a screen.
+fn still_on_screen(areas: &[(f64, f64, f64, f64)], state: &WindowState) -> bool {
+    let area = state.width * state.height;
+    if area <= 0.0 {
+        return false;
+    }
+    areas.iter().any(|(ax, ay, aw, ah)| {
+        let overlap_w = (state.x + state.width).min(ax + aw) - state.x.max(*ax);
+        let overlap_h = (state.y + state.height).min(ay + ah) - state.y.max(*ay);
+        overlap_w > 0.0 && overlap_h > 0.0 && (overlap_w * overlap_h) / area >= 0.4
+    })
+}
+
+fn restore_window(app: &AppHandle) {
+    let Some(win) = app.get_webview_window("main") else {
+        return;
+    };
+    let areas = work_areas(app);
+
+    let placed = read_window_state(app)
+        .filter(|state| still_on_screen(&areas, state))
+        .map(|state| {
+            // Never larger than the screen it is meant for, and never smaller
+            // than the layout can handle.
+            let (ax, ay, aw, ah) = areas
+                .iter()
+                .copied()
+                .find(|(ax, ay, aw, ah)| {
+                    let cx = state.x + state.width / 2.0;
+                    let cy = state.y + state.height / 2.0;
+                    cx >= *ax && cx <= ax + aw && cy >= *ay && cy <= ay + ah
+                })
+                .or_else(|| areas.first().copied())
+                .unwrap_or((0.0, 0.0, 1280.0, 800.0));
+            let width = state.width.min(aw).max(MIN_WIDTH.min(aw));
+            let height = state.height.min(ah).max(MIN_HEIGHT.min(ah));
+            let x = state.x.clamp(ax - width + 120.0, ax + aw - 120.0);
+            let y = state.y.clamp(ay - height + 80.0, ay + ah - 80.0);
+            (width, height, x, y, state.maximized)
+        });
+
+    match placed {
+        Some((width, height, x, y, maximized)) => {
+            let _ = win.set_size(LogicalSize::new(width, height));
+            let _ = win.set_position(LogicalPosition::new(x, y));
+            if maximized {
+                let _ = win.maximize();
+            }
+        }
+        None => {
+            // First launch, or the saved spot is on a screen that is gone:
+            // open at a standard size, centred, and never bigger than the
+            // display it is on.
+            let (ax, ay, aw, ah) = areas
+                .first()
+                .copied()
+                .unwrap_or((0.0, 0.0, 1280.0, 800.0));
+            let width = DEFAULT_WIDTH.min(aw - EDGE).max(MIN_WIDTH.min(aw - 8.0));
+            let height = DEFAULT_HEIGHT.min(ah - EDGE).max(MIN_HEIGHT.min(ah - 8.0));
+            let _ = win.set_min_size(Some(LogicalSize::new(
+                MIN_WIDTH.min(aw - 8.0),
+                MIN_HEIGHT.min(ah - 8.0),
+            )));
+            let _ = win.set_size(LogicalSize::new(width, height));
+            let _ = win.set_position(LogicalPosition::new(
+                ax + (aw - width) / 2.0,
+                ay + (ah - height) / 2.0,
+            ));
+        }
+    }
+
+    if let Some(state) = geometry(&win) {
+        if let Some(memory) = app.try_state::<WindowMemory>() {
+            if let Ok(mut slot) = memory.0.lock() {
+                *slot = Some(WindowState {
+                    maximized: false,
+                    ..state
+                });
+            }
+        }
+    }
+    let _ = win.show();
 }
 
 fn show_main(app: &AppHandle) {
@@ -311,6 +456,7 @@ pub fn run() {
         }))
         .plugin(tauri_plugin_notification::init())
         .manage(Reminder(Mutex::new(ReminderState::default())))
+        .manage(WindowMemory(Mutex::new(None)))
         .invoke_handler(tauri::generate_handler![
             load_state,
             save_state,
@@ -323,12 +469,18 @@ pub fn run() {
             spawn_reminder(app.handle().clone());
             Ok(())
         })
-        .on_window_event(|window, event| {
-            if let WindowEvent::CloseRequested { api, .. } = event {
+        .on_window_event(|window, event| match event {
+            WindowEvent::CloseRequested { api, .. } => {
                 api.prevent_close();
                 save_window_state(window.app_handle());
                 let _ = window.hide();
             }
+            // Track an ordinary size and place as the user drags, so quitting
+            // while maximised still leaves a sane window behind.
+            WindowEvent::Resized(_) | WindowEvent::Moved(_) => {
+                remember_window(window.app_handle());
+            }
+            _ => {}
         })
         .run(tauri::generate_context!())
         .expect("failed to run Hustle");
