@@ -104,6 +104,9 @@ jobs:
           STATE_DIR="$HOME/Library/Application Support/$BUNDLE_ID"
           mkdir -p "$STATE_DIR"
           printf '%s\n' '{"version":1,"setupComplete":true,"name":"Runner","habits":[{"id":"h1","name":"Read","icon":"book","created":"2020-01-01","schedule":[{"from":"2020-01-01","days":[0,1,2,3,4,5,6]}]},{"id":"h2","name":"Stretch","icon":"activity","created":"2020-01-01","schedule":[{"from":"2020-01-01","days":[0,1,2,3,4,5,6]}]}],"marks":{},"moods":{},"notes":{},"cycles":[],"settings":{"reminderTime":"07:30","reminderEnabled":false,"startAtLogin":false,"theme":"blush","reduceEffects":false,"why":"","divineEnabled":true,"lastReviewWeek":"","whyShownOn":"","whyDismissedOn":""},"updatedAt":"2026-01-01T00:00:00.000Z"}' > "$STATE_DIR/hustle.json"
+          # The weekly review would otherwise open over the window on the first run.
+          WEEK=$(date -v-mon +%F)
+          sed -i '' "s/\"lastReviewWeek\":\"\"/\"lastReviewWeek\":\"$WEEK\"/" "$STATE_DIR/hustle.json"
           echo "seeded $STATE_DIR/hustle.json"
 
           echo "--- Info.plist ---"
