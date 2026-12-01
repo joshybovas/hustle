@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import type { Route } from "../lib/types";
 import { useNav } from "../lib/nav";
+import { t } from "../lib/i18n";
 
 type Item = { route: Route; label: string; Icon: LucideIcon };
 
@@ -28,7 +29,7 @@ export function NavRow() {
   const { route, go, divine } = useNav();
   const rowRef = useRef<HTMLElement>(null);
 
-  const items = [...ITEMS];
+  const items = ITEMS.map((item) => ({ ...item, label: t(item.label) }));
   if (divine) items.push({ route: "divine", label: "Divine", Icon: Flower2 });
   items.push({ route: "settings", label: "Settings", Icon: SettingsIcon });
 
@@ -46,7 +47,7 @@ export function NavRow() {
   return (
     <nav
       className="navrow"
-      aria-label="Sections"
+      aria-label={t("Sections")}
       ref={rowRef}
       onKeyDown={(event) => {
         if (event.key === "ArrowRight") {

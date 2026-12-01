@@ -2,7 +2,8 @@ import { useEffect, useState } from "react";
 import { useStore } from "../lib/store";
 import type { Habit } from "../lib/types";
 import { HABIT_ICONS, ICON_NAMES } from "../lib/icons";
-import { WEEK_ORDER, WEEKDAY_LETTERS } from "../lib/date";
+import { WEEK_ORDER, weekdayLetter, weekdayName } from "../lib/date";
+import { t } from "../lib/i18n";
 import { MAX_HABITS } from "../lib/presets";
 import { Modal } from "./Overlay";
 import { Field } from "./ui";
@@ -64,16 +65,16 @@ export function HabitEditor({
   return (
     <Modal open={open} onClose={onClose} labelledBy={TITLE_ID} width={520}>
       <h2 className="modal-title" id={TITLE_ID}>
-        {habit ? "Edit habit" : "New habit"}
+        {habit ? t("Edit habit") : t("New habit")}
       </h2>
 
-      <Field label="Name" htmlFor="habit-name">
+      <Field label={t("Name")} htmlFor="habit-name">
         <input
           id="habit-name"
           className="input"
           value={name}
           maxLength={48}
-          placeholder={habit ? habit.name : "Read 10 pages"}
+          placeholder={habit ? habit.name : t("Read 10 pages")}
           onChange={(e) => setName(e.target.value)}
           onKeyDown={(e) => {
             if (e.key === "Enter") save();
@@ -81,8 +82,8 @@ export function HabitEditor({
         />
       </Field>
 
-      <Field label="Icon">
-        <div className="icon-grid" role="listbox" aria-label="Habit icon">
+      <Field label={t("Icon")}>
+        <div className="icon-grid" role="listbox" aria-label={t("Icon")}>
           {ICON_NAMES.map((key) => {
             const Icon = HABIT_ICONS[key];
             return (
@@ -103,8 +104,8 @@ export function HabitEditor({
         </div>
       </Field>
 
-      <Field label="Days" hint="Changes apply from today forward.">
-        <div className="day-chips" role="group" aria-label="Schedule days">
+      <Field label={t("Days")} hint={t("Changes apply from today forward.")}>
+        <div className="day-chips" role="group" aria-label={t("Days")}>
           {WEEK_ORDER.map((d) => (
             <button
               key={d}
@@ -112,23 +113,23 @@ export function HabitEditor({
               className="day-chip"
               aria-pressed={days.includes(d)}
               data-active={days.includes(d)}
-              aria-label={["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"][d]}
+              aria-label={weekdayName(d)}
               onClick={() => toggleDay(d)}
             >
-              {WEEKDAY_LETTERS[d]}
+              {weekdayLetter(d)}
             </button>
           ))}
         </div>
       </Field>
 
-      {atLimit ? <p className="field-hint">Twelve active habits is the limit.</p> : null}
+      {atLimit ? <p className="field-hint">{t("Twelve active habits is the limit.")}</p> : null}
 
       <div className="modal-actions">
         <button type="button" className="btn btn-quiet" onClick={onClose}>
-          Cancel
+          {t("Cancel")}
         </button>
         <button type="button" className="btn btn-primary" onClick={save} disabled={!canSave}>
-          {habit ? "Save" : "Add habit"}
+          {habit ? t("Save") : t("Add habit")}
         </button>
       </div>
     </Modal>

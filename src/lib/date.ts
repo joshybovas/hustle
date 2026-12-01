@@ -1,33 +1,47 @@
+import { language, localeOf, t } from "./i18n";
+
 export const MS_DAY = 86_400_000;
 
-export const MONTH_NAMES = [
-  "January",
-  "February",
-  "March",
-  "April",
-  "May",
-  "June",
-  "July",
-  "August",
-  "September",
-  "October",
-  "November",
-  "December",
-];
+type Names = {
+  months: string[];
+  short: string[];
+  weekLong: string[];
+  weekShort: string[];
+};
 
-export const MONTH_SHORT = MONTH_NAMES.map((m) => m.slice(0, 3));
+const cache = new Map<string, Names>();
 
-export const WEEKDAY_LETTERS = ["S", "M", "T", "W", "T", "F", "S"];
-export const WEEKDAY_SHORT = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-export const WEEKDAY_LONG = [
-  "Sunday",
-  "Monday",
-  "Tuesday",
-  "Wednesday",
-  "Thursday",
-  "Friday",
-  "Saturday",
-];
+const cap = (word: string) => (word ? word[0].toUpperCase() + word.slice(1) : word);
+
+function names(): Names {
+  const lang = language();
+  const hit = cache.get(lang);
+  if (hit) return hit;
+  const locale = localeOf(lang);
+  const months = Array.from({ length: 12 }, (_, i) =>
+    cap(new Intl.DateTimeFormat(locale, { month: "long" }).format(new Date(2024, i, 1))),
+  );
+  const short = Array.from({ length: 12 }, (_, i) =>
+    cap(new Intl.DateTimeFormat(locale, { month: "short" }).format(new Date(2024, i, 1))).replace(/\.$/, ""),
+  );
+  const weekLong = Array.from({ length: 7 }, (_, i) =>
+    cap(new Intl.DateTimeFormat(locale, { weekday: "long" }).format(new Date(2024, 0, 7 + i))),
+  );
+  const weekShort = Array.from({ length: 7 }, (_, i) =>
+    cap(new Intl.DateTimeFormat(locale, { weekday: "short" }).format(new Date(2024, 0, 7 + i))).replace(/\.$/, ""),
+  );
+  const built = { months, short, weekLong, weekShort };
+  cache.set(lang, built);
+  return built;
+}
+
+export const monthName = (index: number): string => names().months[index] ?? "";
+export const monthShort = (index: number): string => names().short[index] ?? "";
+export const monthShortList = (): string[] => names().short;
+export const weekdayName = (day: number): string => names().weekLong[day] ?? "";
+/** One letter for the narrow calendar headers. */
+export const weekdayLetter = (day: number): string => (names().weekShort[day] ?? "").slice(0, 1);
+
 /** Monday-first order used by schedule chips and week bars. */
 export const WEEK_ORDER = [1, 2, 3, 4, 5, 6, 0];
 
@@ -70,17 +84,17 @@ export function monthDates(year: number, month: number): string[] {
 }
 
 export function monthTitle(year: number, month: number): string {
-  return `${MONTH_NAMES[month]} ${year}`;
+  return `${monthName(month)} ${year}`;
 }
 
 export function dayLabel(s: string): string {
   const d = parseISO(s);
-  return `${MONTH_NAMES[d.getMonth()]} ${d.getDate()}`;
+  return `${monthName(d.getMonth())} ${d.getDate()}`;
 }
 
 export function fullDayLabel(s: string): string {
   const d = parseISO(s);
-  return `${WEEKDAY_LONG[d.getDay()]}, ${MONTH_NAMES[d.getMonth()]} ${d.getDate()}`;
+  return `${weekdayName(d.getDay())}, ${monthName(d.getMonth())} ${d.getDate()}`;
 }
 
 /** Monday of the week containing `s`. */
@@ -100,15 +114,17 @@ export function isFuture(date: string, today: string): boolean {
 }
 
 export function greeting(hour: number): string {
-  if (hour < 5) return "Good night";
-  if (hour < 12) return "Good morning";
-  if (hour < 18) return "Good afternoon";
-  return "Good evening";
+  if (hour < 5) return t("Good night");
+  if (hour < 12) return t("Good morning");
+  if (hour < 18) return t("Good afternoon");
+  return t("Good evening");
 }
 
 export function timeLabel(hhmm: string): string {
   const [h, m] = hhmm.split(":").map(Number);
-  const suffix = h < 12 ? "AM" : "PM";
-  const hour12 = h % 12 === 0 ? 12 : h % 12;
-  return `${hour12}:${pad2(m)} ${suffix}`;
+  const at = new Date(2024, 0, 1, h, m);
+  return new Intl.DateTimeFormat(localeOf(language()), {
+    hour: "numeric",
+    minute: "2-digit",
+  }).format(at);
 }

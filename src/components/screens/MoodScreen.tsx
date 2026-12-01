@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 import { useStore } from "../../lib/store";
-import { MONTH_NAMES, monthDates, parseISO, weekdayOf } from "../../lib/date";
+import { monthDates, monthName, monthShort, parseISO } from "../../lib/date";
+import { t } from "../../lib/i18n";
 import { completionOn } from "../../lib/score";
 import { LineChart } from "../Charts";
 import { Logo } from "../Logo";
@@ -68,29 +69,31 @@ export function MoodScreen() {
 
       <header className="page-head">
         <div>
-          <h1 className="page-title">Mood</h1>
+          <h1 className="page-title">{t("Mood")}</h1>
           <p className="card-sub">
-            {MONTH_NAMES[d.getMonth()]} · {logged} {logged === 1 ? "day" : "days"} logged
+            {logged === 1
+              ? t("{month} · {n} day logged", { month: monthName(d.getMonth()), n: logged })
+              : t("{month} · {n} days logged", { month: monthName(d.getMonth()), n: logged })}
           </p>
         </div>
-        <span className="card-sub tabular">{weekdayOf(today) >= 0 ? "Today" : ""}</span>
+        <span className="card-sub tabular">{t("Today")}</span>
       </header>
 
       <NavRow />
 
       <section className="card">
         <header className="card-head">
-          <h2 className="card-title">Today</h2>
-          <span className="card-sub">0 to 10</span>
+          <h2 className="card-title">{t("Today")}</h2>
+          <span className="card-sub">{t("0 to 10")}</span>
         </header>
         <div className="mood-sliders">
           <Slider
-            label="Mood"
+            label={t("Mood")}
             value={entry.mood}
             onChange={(next) => actions.setMood(today, { mood: next })}
           />
           <Slider
-            label="Motivation"
+            label={t("Motivation")}
             value={entry.motivation}
             onChange={(next) => actions.setMood(today, { motivation: next })}
           />
@@ -99,22 +102,22 @@ export function MoodScreen() {
 
       <section className="card">
         <header className="card-head">
-          <h2 className="card-title">Against completion</h2>
+          <h2 className="card-title">{t("Against completion")}</h2>
           <span className="chart-legend">
-            <span className="legend-item"><i className="dot mood" />Mood</span>
-            <span className="legend-item"><i className="dot motivation" />Motivation</span>
-            <span className="legend-item"><i className="dot completion" />Completion</span>
+            <span className="legend-item"><i className="dot mood" />{t("Mood")}</span>
+            <span className="legend-item"><i className="dot motivation" />{t("Motivation")}</span>
+            <span className="legend-item"><i className="dot completion" />{t("Completion")}</span>
           </span>
         </header>
         <LineChart
           series={[
-            { values: mood, className: "line-mood", label: "Mood" },
-            { values: motivation, className: "line-motivation", label: "Motivation" },
-            { values: completion, className: "line-completion", label: "Completion" },
+            { values: mood, className: "line-mood", label: t("Mood") },
+            { values: motivation, className: "line-motivation", label: t("Motivation") },
+            { values: completion, className: "line-completion", label: t("Completion") },
           ]}
-          labels={[MONTH_NAMES[d.getMonth()].slice(0, 3), today.slice(-2)]}
+          labels={[monthShort(d.getMonth()), today.slice(-2)]}
           height={188}
-          emptyLabel="Log a mood to see the month"
+          emptyLabel={t("Log a mood to see the month")}
         />
       </section>
     </div>

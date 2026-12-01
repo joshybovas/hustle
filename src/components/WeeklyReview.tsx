@@ -1,6 +1,7 @@
 import { useStore } from "../lib/store";
 import { avgMood, closedRange, completionOn, currentScore, habitRange, scoreChange } from "../lib/score";
 import { addDays, dayLabel } from "../lib/date";
+import { t } from "../lib/i18n";
 import { changeLabel, percent } from "../lib/format";
 import { Sheet } from "./Overlay";
 import { Ring } from "./Charts";
@@ -44,7 +45,7 @@ export function WeeklyReview({ open, onClose }: { open: boolean; onClose: () => 
           {dayLabel(oldest)} – {dayLabel(today)}
         </p>
         <h2 className="sheet-title" id="review-title">
-          Weekly review
+          {t("Weekly review")}
         </h2>
       </header>
 
@@ -55,36 +56,36 @@ export function WeeklyReview({ open, onClose }: { open: boolean; onClose: () => 
           </span>
         </Ring>
         <div>
-          <p className="review-score-label">Discipline score</p>
+          <p className="review-score-label">{t("Discipline score")}</p>
           <p className="delta" data-dir={change > 0 ? "up" : change < 0 ? "down" : "flat"}>
-            {changeLabel(change)} from last week
+            {changeLabel(change)} {t("from last week")}
           </p>
         </div>
       </div>
 
       <dl className="review-grid">
         <div className="review-stat">
-          <dt>Completion</dt>
+          <dt>{t("Completion")}</dt>
           <dd className="tabular">{percent(done, scheduled)}%</dd>
         </div>
         <div className="review-stat">
-          <dt>Solid days</dt>
+          <dt>{t("Solid days")}</dt>
           <dd className="tabular">{solid}/7</dd>
         </div>
         <div className="review-stat">
-          <dt>Perfect days</dt>
+          <dt>{t("Perfect days")}</dt>
           <dd className="tabular">{perfect}</dd>
         </div>
         <div className="review-stat">
-          <dt>Average mood</dt>
+          <dt>{t("Average mood")}</dt>
           <dd className="tabular">{mood === null ? "—" : mood.toFixed(1)}</dd>
         </div>
         <div className="review-stat wide">
-          <dt>Strongest habit</dt>
+          <dt>{t("Strongest habit")}</dt>
           <dd>{best ? `${best.habit.name} · ${percent(best.stats.done, best.stats.scheduled)}%` : "—"}</dd>
         </div>
         <div className="review-stat wide">
-          <dt>Weakest habit</dt>
+          <dt>{t("Weakest habit")}</dt>
           <dd>
             {weakest && weakest !== best
               ? `${weakest.habit.name} · ${percent(weakest.stats.done, weakest.stats.scheduled)}%`
@@ -94,12 +95,16 @@ export function WeeklyReview({ open, onClose }: { open: boolean; onClose: () => 
       </dl>
 
       <p className="review-note tabular">
-        {done} of {scheduled} scheduled habits done · {Math.round(completionRate * 100)}% of the week
+        {t("{done} of {scheduled} scheduled habits done · {pct}% of the week", {
+          done,
+          scheduled,
+          pct: Math.round(completionRate * 100),
+        })}
       </p>
 
       <div className="sheet-actions">
         <button type="button" className="btn btn-primary" onClick={onClose}>
-          Done
+          {t("Done")}
         </button>
       </div>
     </Sheet>

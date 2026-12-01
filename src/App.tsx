@@ -6,6 +6,7 @@ import type { Habit, Route } from "./lib/types";
 import { NavProvider } from "./lib/nav";
 import type { BurstKind } from "./lib/season";
 import { onSeasonEffect } from "./lib/season";
+import { t } from "./lib/i18n";
 import { Dashboard } from "./components/Dashboard";
 import { Setup } from "./components/Setup";
 import { HabitEditor } from "./components/HabitEditor";
@@ -33,8 +34,9 @@ function Shell() {
     root.dataset.variant = VARIANT;
     root.dataset.theme = state.settings.theme;
     root.dataset.reduceEffects = String(state.settings.reduceEffects);
+    root.lang = state.settings.language;
     root.dataset.platform = /Mac/i.test(navigator.userAgent) ? "macos" : "windows";
-  }, [state.settings.theme, state.settings.reduceEffects]);
+  }, [state.settings.theme, state.settings.reduceEffects, state.settings.language]);
 
   useEffect(() => onSeasonEffect(setBurst), []);
 
@@ -148,9 +150,9 @@ function UndoPill() {
     <div className="undo-pill" role="status">
       <span>{notice.text}.</span>
       <button type="button" className="undo-action" onClick={actions.undo}>
-        Undo
+        {t("Undo")}
       </button>
-      <button type="button" className="undo-close" aria-label="Dismiss" onClick={actions.dismissNotice}>
+      <button type="button" className="undo-close" aria-label={t("Dismiss")} onClick={actions.dismissNotice}>
         ×
       </button>
     </div>

@@ -15,11 +15,13 @@ import { ensureNotifications, pushAutostart, pushReminder } from "./native";
 import { isDone, scheduledOn } from "./score";
 import { useNow } from "./motion";
 import { IS_WOMEN } from "./variant";
+import { detectLang, isLang, setLanguage, t } from "./i18n";
 
 const SCHEMA_VERSION = 1;
 
 export function defaultSettings(): Settings {
   return {
+    language: detectLang(),
     reminderTime: "07:30",
     reminderEnabled: false,
     startAtLogin: false,
@@ -51,6 +53,16 @@ export function emptyState(): State {
 function newId(): string {
   if (typeof crypto !== "undefined" && "randomUUID" in crypto) return crypto.randomUUID();
   return Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+}
+
+/** Merges saved settings over the defaults and keeps the language valid. */
+function settingsOf(saved: unknown, base: Settings): Settings {
+  const merged = {
+    ...base,
+    ...(saved && typeof saved === "object" ? (saved as Partial<Settings>) : {}),
+  };
+  if (!isLang(merged.language)) merged.language = detectLang();
+  return merged;
 }
 
 /** Accepts older or partial payloads without losing the user's own data. */
@@ -91,10 +103,7 @@ export function normalize(raw: unknown): State | null {
           note: typeof c.note === "string" ? c.note : undefined,
         }))
       : [],
-    settings: {
-      ...base.settings,
-      ...(input.settings && typeof input.settings === "object" ? input.settings : {}),
-    },
+    settings: settingsOf(input.settings, base.settings),
     updatedAt: typeof input.updatedAt === "string" ? input.updatedAt : base.updatedAt,
   };
 }
@@ -327,7 +336,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
       archiveHabit(id) {
         patchHabit(id, (h) => ({ ...h, archived: today }));
-        flash("Archived", false);
+        flash(t("Archived"), false);
       },
 
       restoreHabit(id) {
@@ -339,7 +348,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       },
 
       deleteHabit(id) {
-        snapshot("Deleted");
+        snapshot(t("Deleted"));
         setState((prev) => {
           if (!prev) return prev;
           const marks = { ...prev.marks };
@@ -467,7 +476,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         undoRef.current = current ?? null;
         setCanUndo(!!current);
         setState(stamp({ ...next, setupComplete: true }));
-        flash("Backup restored", true);
+        flash(t("Backup restored"), true);
       },
 
       undo() {
@@ -500,6 +509,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   }, [state, today, now, done, actions, notice, canUndo]);
 
   if (!value) return <div className="boot" aria-busy="true" />;
+
+  // Kept in step here, so every child renders with the same language.
+  setLanguage(isLang(value.state.settings.language) ? value.state.settings.language : "en");
 
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;
 }

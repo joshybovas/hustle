@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
-import { WEEKDAY_LETTERS, weekdayOf } from "../lib/date";
+import { weekdayLetter, weekdayOf } from "../lib/date";
+import { t } from "../lib/i18n";
 import { useTween } from "../lib/motion";
 import type { WeekDay } from "../lib/score";
 
@@ -62,7 +63,7 @@ export function WeekBars({ days }: { days: WeekDay[] }) {
               style={{ transform: `scaleY(${Math.max(0.02, d.rate * reveal)})` }}
             />
           </div>
-          <span className="wb-letter">{WEEKDAY_LETTERS[weekdayOf(d.date)]}</span>
+          <span className="wb-letter">{weekdayLetter(weekdayOf(d.date))}</span>
         </div>
       ))}
     </div>
@@ -73,7 +74,7 @@ export function LineChart({
   series,
   labels,
   height = 128,
-  emptyLabel = "No data yet",
+  emptyLabel = t("No data yet"),
 }: {
   series: { values: (number | null)[]; className: string; label: string }[];
   labels?: string[];

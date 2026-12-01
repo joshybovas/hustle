@@ -12,7 +12,7 @@ import {
 import { useStore } from "../lib/store";
 import type { Habit } from "../lib/types";
 import {
-  MONTH_NAMES,
+  monthName,
   addDays,
   dayLabel,
   greeting,
@@ -38,6 +38,7 @@ import { changeLabel, percent } from "../lib/format";
 import { resolveNotificationState } from "../lib/native";
 import { affirmationFor } from "../lib/affirmations";
 import { IS_WOMEN } from "../lib/variant";
+import { t } from "../lib/i18n";
 import { useTween } from "../lib/motion";
 import { Bar, LineChart, Ring, WeekBars } from "./Charts";
 import { Matrix } from "./Matrix";
@@ -158,12 +159,12 @@ export function Dashboard({ onOpenReview, onEditHabit, onAddHabit }: Props) {
           <h1 className="month-title">{monthTitle(year, month)}</h1>
           <div className="month-nav">
             <IconButton
-              label="Previous month"
+              label={t("Previous month")}
               onClick={() => setYm(shiftMonth(year, month, -1))}
             >
               <ChevronLeft size={16} strokeWidth={1.5} aria-hidden="true" />
             </IconButton>
-            <IconButton label="Next month" onClick={() => setYm(shiftMonth(year, month, 1))}>
+            <IconButton label={t("Next month")} onClick={() => setYm(shiftMonth(year, month, 1))}>
               <ChevronRight size={16} strokeWidth={1.5} aria-hidden="true" />
             </IconButton>
           </div>
@@ -176,7 +177,7 @@ export function Dashboard({ onOpenReview, onEditHabit, onAddHabit }: Props) {
       {whyVisible ? (
         <div className="why-line" role="status">
           <span className="why-text">{state.settings.why}</span>
-          <IconButton label="Hide this" onClick={() => actions.patchSettings({ whyDismissedOn: today })}>
+          <IconButton label={t("Hide this")} onClick={() => actions.patchSettings({ whyDismissedOn: today })}>
             <X size={14} strokeWidth={1.5} aria-hidden="true" />
           </IconButton>
         </div>
@@ -186,17 +187,17 @@ export function Dashboard({ onOpenReview, onEditHabit, onAddHabit }: Props) {
         <div className="notif-banner" role="status">
           <BellOff size={15} strokeWidth={1.5} aria-hidden="true" />
           <span>
-            Notifications are off. Still open:{" "}
+            {t("Notifications are off. Still open:")}{" "}
             {openScheduledToday.map((h) => h.name).join(", ")}
           </span>
         </div>
       ) : null}
 
       <div className="dash-row1">
-        <section className="card score-card" aria-label="Discipline score">
+        <section className="card score-card" aria-label={t("Discipline score")}>
           <header className="card-head">
-            <h2 className="card-title">Discipline</h2>
-            <span className="card-sub">30 days</span>
+            <h2 className="card-title">{t("Discipline")}</h2>
+            <span className="card-sub">{t("30 days")}</span>
           </header>
           <button
             type="button"
@@ -204,18 +205,18 @@ export function Dashboard({ onOpenReview, onEditHabit, onAddHabit }: Props) {
             aria-expanded={breakdown}
             aria-label={
               score.score === null
-                ? "Discipline score building, show breakdown"
-                : `Discipline score ${score.score}, show breakdown`
+                ? t("Discipline score building, show breakdown")
+                : t("Discipline score {n}, show breakdown", { n: score.score })
             }
             onClick={() => setBreakdown((v) => !v)}
           >
             {score.score === null ? (
-              <span className="figure building">Building</span>
+              <span className="figure building">{t("Building")}</span>
             ) : (
               <span className="figure tabular">{Math.round(tweenedScore)}</span>
             )}
             {score.score === null ? (
-              <span className="card-sub tabular">{score.tracked}/7 days</span>
+              <span className="card-sub tabular">{t("{n}/7 days", { n: score.tracked })}</span>
             ) : (
               <span
                 className="delta"
@@ -236,9 +237,9 @@ export function Dashboard({ onOpenReview, onEditHabit, onAddHabit }: Props) {
           {breakdown ? (
             <div className="breakdown">
               {[
-                { label: "Recent completion", weight: "60%", value: score.recent },
-                { label: "Solid days", weight: "25%", value: score.solid },
-                { label: "Momentum", weight: "15%", value: score.momentum },
+                { label: t("Recent completion"), weight: "60%", value: score.recent },
+                { label: t("Solid days"), weight: "25%", value: score.solid },
+                { label: t("Momentum"), weight: "15%", value: score.momentum },
               ].map((row) => (
                 <div className="breakdown-row" key={row.label}>
                   <span className="breakdown-label">{row.label}</span>
@@ -251,13 +252,13 @@ export function Dashboard({ onOpenReview, onEditHabit, onAddHabit }: Props) {
           ) : null}
 
           <button type="button" className="link" onClick={onOpenReview}>
-            Weekly review
+            {t("Weekly review")}
           </button>
         </section>
 
-        <section className="card stat-card" aria-label="Today">
+        <section className="card stat-card" aria-label={t("Today")}>
           <header className="card-head">
-            <h2 className="card-title">Today</h2>
+            <h2 className="card-title">{t("Today")}</h2>
           </header>
           <div className="stat-body">
             <div className="ring-wrap" data-complete={todayStats.scheduled > 0 && todayStats.done === todayStats.scheduled}>
@@ -282,14 +283,14 @@ export function Dashboard({ onOpenReview, onEditHabit, onAddHabit }: Props) {
             </div>
             <p className="stat-meta tabular">
               {todayStats.done}/{todayStats.scheduled}{" "}
-              <span className="card-sub">scheduled</span>
+              <span className="card-sub">{t("scheduled")}</span>
             </p>
           </div>
         </section>
 
-        <section className="card stat-card" aria-label="Month consistency">
+        <section className="card stat-card" aria-label={t("This month")}>
           <header className="card-head">
-            <h2 className="card-title">This month</h2>
+            <h2 className="card-title">{t("This month")}</h2>
           </header>
           <div className="stat-body">
             <Ring value={monthStats.rate} size={72} stroke={6}>
@@ -297,14 +298,14 @@ export function Dashboard({ onOpenReview, onEditHabit, onAddHabit }: Props) {
             </Ring>
             <p className="stat-meta tabular">
               {monthStats.done}/{monthStats.scheduled}{" "}
-              <span className="card-sub">so far</span>
+              <span className="card-sub">{t("so far")}</span>
             </p>
           </div>
         </section>
 
-        <section className="card week-card" aria-label="This week">
+        <section className="card week-card" aria-label={t("This week")}>
           <header className="card-head">
-            <h2 className="card-title">This week</h2>
+            <h2 className="card-title">{t("This week")}</h2>
             <span className="card-sub tabular">
               {weekDone}/{weekSched}
             </span>
@@ -317,32 +318,32 @@ export function Dashboard({ onOpenReview, onEditHabit, onAddHabit }: Props) {
 
       <div className="dash-row2">
         <TodayChecklist onEdit={onEditHabit} />
-        <section className="card trend-card" aria-label="Consistency trend">
+        <section className="card trend-card" aria-label={t("Consistency trend")}>
           <header className="card-head">
-            <h2 className="card-title">Consistency trend</h2>
+            <h2 className="card-title">{t("Consistency trend")}</h2>
             <span className="card-sub">30 days</span>
           </header>
           <LineChart
-            series={[{ values: trend, className: "line-accent", label: "Completion" }]}
-            labels={[dayLabel(addDays(today, -29)), "Today"]}
+            series={[{ values: trend, className: "line-accent", label: t("Completion") }]}
+            labels={[dayLabel(addDays(today, -29)), t("Today")]}
             height={132}
-            emptyLabel="No closed days yet"
+            emptyLabel={t("No closed days yet")}
           />
         </section>
       </div>
 
       <div className="dash-row3">
-        <section className="card analysis-card" aria-label="Habit analysis">
+        <section className="card analysis-card" aria-label={t("Habit analysis")}>
           <header className="card-head">
-            <h2 className="card-title">Habit analysis</h2>
+            <h2 className="card-title">{t("Habit analysis")}</h2>
             <span className="card-sub tabular">
-              {perfect} perfect {perfect === 1 ? "day" : "days"}
-              {mood !== null ? ` · mood ${mood.toFixed(1)}` : ""}
+              {perfect === 1 ? t("{n} perfect day", { n: perfect }) : t("{n} perfect days", { n: perfect })}
+              {mood !== null ? ` · ${t("mood {n}", { n: mood.toFixed(1) })}` : ""}
             </span>
           </header>
 
           {analysis.length === 0 ? (
-            <p className="empty-sub">Add a habit to see how it is going.</p>
+            <p className="empty-sub">{t("Add a habit to see how it is going.")}</p>
           ) : (
             <ul className="analysis-list">
               {analysis.map(({ habit, stats, streak }) => (
@@ -356,7 +357,7 @@ export function Dashboard({ onOpenReview, onEditHabit, onAddHabit }: Props) {
                   </span>
                   <span className="analysis-pct tabular">{percent(stats.done, stats.scheduled)}%</span>
                   <span className="analysis-streak tabular">
-                    {streak.current}d · best {streak.best}d
+                    {t("{n}d · best {n2}d", { n: streak.current, n2: streak.best })}
                   </span>
                 </li>
               ))}
@@ -364,13 +365,13 @@ export function Dashboard({ onOpenReview, onEditHabit, onAddHabit }: Props) {
           )}
         </section>
 
-        <section className="card top-card" aria-label="Top habits">
+        <section className="card top-card" aria-label={t("Top habits")}>
           <header className="card-head">
-            <h2 className="card-title">Top habits</h2>
-            <span className="card-sub">{MONTH_NAMES[initial.getMonth()]}</span>
+            <h2 className="card-title">{t("Top habits")}</h2>
+            <span className="card-sub">{monthName(initial.getMonth())}</span>
           </header>
           {top.length === 0 ? (
-            <p className="empty-sub">Nothing to rank yet.</p>
+            <p className="empty-sub">{t("Nothing to rank yet.")}</p>
           ) : (
             <ol className="top-list">
               {top.map(({ habit, stats }, i) => (
@@ -389,7 +390,7 @@ export function Dashboard({ onOpenReview, onEditHabit, onAddHabit }: Props) {
           )}
           <button type="button" className="link" onClick={onAddHabit}>
             <Plus size={13} strokeWidth={1.5} aria-hidden="true" />
-            New habit
+            {t("New habit")}
           </button>
         </section>
       </div>
@@ -400,15 +401,15 @@ export function Dashboard({ onOpenReview, onEditHabit, onAddHabit }: Props) {
           className="today-jump"
           onClick={() => setYm([initial.getFullYear(), initial.getMonth()])}
         >
-          Back to {MONTH_NAMES[initial.getMonth()]}
+          {t("Back to {month}", { month: monthName(initial.getMonth()) })}
         </button>
       ) : null}
 
       <p className="sr-only" role="status">
         {previousScore.score === null
-          ? "Discipline score is building"
-          : `Discipline score ${score.score}, change ${change}`}
-        . {monthDates(year, month).length} days shown.
+          ? t("Discipline score is building")
+          : t("Discipline score {n}, change {n2}", { n: score.score ?? 0, n2: change })}
+        . {t("{n} days shown.", { n: monthDates(year, month).length })}
       </p>
     </div>
   );

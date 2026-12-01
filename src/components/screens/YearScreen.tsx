@@ -1,5 +1,6 @@
 import { useStore } from "../../lib/store";
-import { MONTH_SHORT, parseISO } from "../../lib/date";
+import { monthShort, monthShortList, parseISO } from "../../lib/date";
+import { t } from "../../lib/i18n";
 import { rangeStats } from "../../lib/score";
 import { percent } from "../../lib/format";
 import { ColumnChart } from "../Charts";
@@ -42,10 +43,10 @@ export function YearScreen() {
       <header className="page-head">
         <div>
           <h1 className="page-title">{year}</h1>
-          <p className="card-sub">Twelve months by consistency</p>
+          <p className="card-sub">{t("Twelve months by consistency")}</p>
         </div>
         <span className="card-sub tabular">
-          {percent(totalDone, totalScheduled)}% overall
+          {t("{n}% overall", { n: percent(totalDone, totalScheduled) })}
         </span>
       </header>
 
@@ -53,25 +54,25 @@ export function YearScreen() {
 
       <section className="card">
         <header className="card-head">
-          <h2 className="card-title">Months</h2>
+          <h2 className="card-title">{t("Months")}</h2>
           <span className="card-sub tabular">
-            {bestValue > 0 ? `Best ${MONTH_SHORT[bestIndex]}` : "No data yet"}
+            {bestValue > 0 ? t("Best {month}", { month: monthShort(bestIndex) }) : t("No data yet")}
           </span>
         </header>
-        <ColumnChart values={values} labels={MONTH_SHORT} highlight={bestValue > 0 ? bestIndex : undefined} />
+        <ColumnChart values={values} labels={monthShortList()} highlight={bestValue > 0 ? bestIndex : undefined} />
       </section>
 
       <section className="card">
         <header className="card-head">
-          <h2 className="card-title">Totals</h2>
+          <h2 className="card-title">{t("Totals")}</h2>
         </header>
         <dl className="review-grid">
           <div className="review-stat">
-            <dt>Average consistency</dt>
+            <dt>{t("Average consistency")}</dt>
             <dd className="tabular">{percent(average, 1)}%</dd>
           </div>
           <div className="review-stat">
-            <dt>Scheduled days done</dt>
+            <dt>{t("Scheduled days done")}</dt>
             <dd className="tabular">
               {totalDone}/{totalScheduled}
             </dd>

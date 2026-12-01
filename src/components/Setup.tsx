@@ -1,9 +1,10 @@
 import { useEffect, useState, type KeyboardEvent } from "react";
 import { ArrowLeft, Check, Plus, X } from "lucide-react";
 import { useStore, type DraftHabit } from "../lib/store";
-import { MAX_HABITS, PRESETS } from "../lib/presets";
+import { MAX_HABITS, presets } from "../lib/presets";
+import { t } from "../lib/i18n";
 import { IS_WOMEN } from "../lib/variant";
-import { WEEKDAY_LETTERS, WEEKDAY_LONG, WEEK_ORDER } from "../lib/date";
+import { WEEK_ORDER, weekdayLetter, weekdayName } from "../lib/date";
 import { notificationState, requestNotifications } from "../lib/native";
 import type { Theme } from "../lib/types";
 import { TimeWheel } from "./TimePicker";
@@ -11,7 +12,7 @@ import { Toggle } from "./ui";
 
 const ALL_DAYS = [0, 1, 2, 3, 4, 5, 6];
 
-const GREETINGS = ["Hello", "Hola", "Bonjour", "Ciao", "Hallo", "こんにちは"];
+const GREETINGS = ["Hola", "Bonjour", "Ciao", "Hallo", "こんにちは", "Hello"];
 
 const THEMES: { id: Theme; label: string }[] = [
   { id: "blush", label: "Blush" },
@@ -50,11 +51,17 @@ export function Setup() {
   const [startAtLogin, setStartAtLogin] = useState(state.settings.startAtLogin);
   const [permission, setPermission] = useState(() => notificationState());
 
+  // The chosen language leads, then the word cycles through the others.
+  const greetings = (() => {
+    const own = t("Hello");
+    return [own, ...GREETINGS.filter((word) => word !== own)];
+  })();
+
   useEffect(() => {
     if (step !== "hello") return;
-    const id = window.setInterval(() => setWord((w) => (w + 1) % GREETINGS.length), 1700);
+    const id = window.setInterval(() => setWord((w) => (w + 1) % greetings.length), 1700);
     return () => window.clearInterval(id);
-  }, [step]);
+  }, [step, greetings.length]);
 
   const next = () => setIndex((i) => Math.min(STEPS.length - 1, i + 1));
   const back = () => setIndex((i) => Math.max(0, i - 1));
@@ -119,7 +126,7 @@ export function Setup() {
         {index > 0 ? (
           <button type="button" className="btn btn-quiet setup-back" onClick={back}>
             <ArrowLeft size={15} strokeWidth={1.5} aria-hidden="true" />
-            Back
+            {t("Back")}
           </button>
         ) : (
           <span />
@@ -133,56 +140,56 @@ export function Setup() {
         {step === "hello" ? (
           <div className="setup-center">
             <h1 className="hello-word" key={word}>
-              {GREETINGS[word]}
+              {greetings[word % greetings.length]}
             </h1>
-            <p className="setup-sub">A month of habits, in one grid.</p>
+            <p className="setup-sub">{t("A month of habits, in one grid.")}</p>
             <button type="button" className="btn btn-primary btn-lg" onClick={next}>
-              Get started
+              {t("Get started")}
             </button>
           </div>
         ) : null}
 
         {step === "name" ? (
           <div className="setup-center">
-            <h1 className="setup-title">What should we call you?</h1>
+            <h1 className="setup-title">{t("What should we call you?")}</h1>
             <input
               className="input input-lg setup-name"
               value={name}
               maxLength={32}
-              placeholder="Your name"
-              aria-label="Your name"
+              placeholder={t("Your name")}
+              aria-label={t("Your name")}
               autoFocus
               onChange={(e) => setName(e.target.value)}
             />
-            <p className="setup-hint">Optional. Without it, greetings drop the name.</p>
+            <p className="setup-hint">{t("Optional. Without it, greetings drop the name.")}</p>
           </div>
         ) : null}
 
         {step === "look" ? (
           <div className="setup-col">
-            <h1 className="setup-title">Choose your look</h1>
-            <div className="theme-swatches" role="radiogroup" aria-label="Theme">
-              {THEMES.map((t) => (
+            <h1 className="setup-title">{t("Choose your look")}</h1>
+            <div className="theme-swatches" role="radiogroup" aria-label={t("Theme")}>
+              {THEMES.map((option) => (
                 <button
-                  key={t.id}
+                  key={option.id}
                   type="button"
                   role="radio"
-                  aria-checked={theme === t.id}
+                  aria-checked={theme === option.id}
                   className="theme-swatch"
-                  data-theme={t.id}
-                  data-active={theme === t.id}
-                  onClick={() => setTheme(t.id)}
+                  data-theme={option.id}
+                  data-active={theme === option.id}
+                  onClick={() => setTheme(option.id)}
                 >
                   <span className="theme-dot" aria-hidden="true">
                     <i />
                   </span>
-                  {t.label}
+                  {t(option.label)}
                 </button>
               ))}
             </div>
             <div className="look-preview" data-theme={theme}>
               <div className="lp-card">
-                <span className="lp-title">Today</span>
+                <span className="lp-title">{t("Today")}</span>
                 <div className="lp-cells">
                   {Array.from({ length: 9 }, (_, i) => (
                     <i key={i} data-done={i % 3 === 0} />
@@ -190,17 +197,17 @@ export function Setup() {
                 </div>
               </div>
             </div>
-            <p className="setup-hint">You can change this any time in Settings.</p>
+            <p className="setup-hint">{t("You can change this any time in Settings.")}</p>
           </div>
         ) : null}
 
         {step === "habits" ? (
           <div className="setup-col">
-            <h1 className="setup-title">Which habits matter?</h1>
-            <p className="setup-hint">Pick a few, or write your own. Up to twelve.</p>
+            <h1 className="setup-title">{t("Which habits matter?")}</h1>
+            <p className="setup-hint">{t("Pick a few, or write your own. Up to twelve.")}</p>
 
             <div className="preset-chips">
-              {PRESETS.map((p) => {
+              {presets().map((p) => {
                 const active = draft.some((h) => h.name.toLowerCase() === p.name.toLowerCase());
                 return (
                   <button
@@ -223,8 +230,8 @@ export function Setup() {
                 className="input"
                 value={custom}
                 maxLength={48}
-                placeholder="Your own habit"
-                aria-label="Your own habit"
+                placeholder={t("Your own habit")}
+                aria-label={t("Your own habit")}
                 onChange={(e) => setCustom(e.target.value)}
                 onKeyDown={(e) => {
                   if (e.key === "Enter") {
@@ -234,7 +241,7 @@ export function Setup() {
                 }}
               />
               <button type="button" className="btn btn-secondary" onClick={addCustom} disabled={!custom.trim()}>
-                Add
+                {t("Add")}
               </button>
             </div>
 
@@ -246,7 +253,7 @@ export function Setup() {
                     <button
                       type="button"
                       className="icon-btn"
-                      aria-label={`Remove ${h.name}`}
+                      aria-label={t("Remove {name}", { name: h.name })}
                       onClick={() => setDraft((prev) => prev.filter((x) => x.name !== h.name))}
                     >
                       <X size={14} strokeWidth={1.5} aria-hidden="true" />
@@ -261,16 +268,16 @@ export function Setup() {
 
         {step === "schedule" ? (
           <div className="setup-col">
-            <h1 className="setup-title">When do they happen?</h1>
-            <p className="setup-hint">Every day by default. Narrow any habit to certain weekdays.</p>
+            <h1 className="setup-title">{t("When do they happen?")}</h1>
+            <p className="setup-hint">{t("Every day by default. Narrow any habit to certain weekdays.")}</p>
             {draft.length === 0 ? (
-              <p className="empty-sub">No habits yet. You can add them from the dashboard.</p>
+              <p className="empty-sub">{t("No habits yet. You can add them from the dashboard.")}</p>
             ) : (
               <ul className="schedule-list">
                 {draft.map((h) => (
                   <li key={h.name} className="schedule-row">
                     <span className="schedule-name">{h.name}</span>
-                    <div className="day-chips" role="group" aria-label={`${h.name} days`}>
+                    <div className="day-chips" role="group" aria-label={t("{name} schedule", { name: h.name })}>
                       {WEEK_ORDER.map((d) => (
                         <button
                           key={d}
@@ -278,10 +285,10 @@ export function Setup() {
                           className="day-chip"
                           data-active={h.days.includes(d)}
                           aria-pressed={h.days.includes(d)}
-                          aria-label={WEEKDAY_LONG[d]}
+                          aria-label={weekdayName(d)}
                           onClick={() => toggleDay(h.name, d)}
                         >
-                          {WEEKDAY_LETTERS[d]}
+                          {weekdayLetter(d)}
                         </button>
                       ))}
                     </div>
@@ -294,8 +301,8 @@ export function Setup() {
 
         {step === "reminder" ? (
           <div className="setup-col">
-            <h1 className="setup-title">When should we nudge you?</h1>
-            <p className="setup-hint">One notification a day, listing what is still open.</p>
+            <h1 className="setup-title">{t("When should we nudge you?")}</h1>
+            <p className="setup-hint">{t("One notification a day, listing what is still open.")}</p>
             <TimeWheel value={reminderTime} onChange={setReminderTime} />
             <div className="reminder-perm">
               <button
@@ -305,14 +312,13 @@ export function Setup() {
                 disabled={permission === "granted" || permission === "denied"}
               >
                 {permission === "granted"
-                  ? "Notifications allowed"
+                  ? t("Notifications allowed")
                   : permission === "denied"
-                    ? "Notifications blocked"
-                    : "Allow notifications"}
+                    ? t("Notifications blocked")
+                    : t("Allow notifications")}
               </button>
               <p className="setup-hint">
-                Reminders only fire while Hustle is running. If notifications are blocked, the
-                dashboard lists what is open instead.
+                {t("Reminders only fire while Hustle is running. If notifications are blocked, the dashboard lists what is open instead.")}
               </p>
             </div>
           </div>
@@ -320,16 +326,16 @@ export function Setup() {
 
         {step === "why" ? (
           <div className="setup-col">
-            <h1 className="setup-title">Why are you starting?</h1>
-            <p className="setup-hint">One short sentence. It appears only when discipline slips.</p>
+            <h1 className="setup-title">{t("Why are you starting?")}</h1>
+            <p className="setup-hint">{t("One short sentence. It appears only when discipline slips.")}</p>
             <textarea
               className="input textarea"
               value={why}
               maxLength={140}
               rows={3}
               autoFocus
-              placeholder="Because I want to feel steady."
-              aria-label="Your why"
+              placeholder={t("Because I want to feel steady.")}
+              aria-label={t("Your why")}
               onChange={(e) => setWhy(e.target.value)}
             />
           </div>
@@ -337,21 +343,26 @@ export function Setup() {
 
         {step === "ready" ? (
           <div className="setup-col setup-ready">
-            <h1 className="setup-title">You're ready</h1>
+            <h1 className="setup-title">{t("You're ready")}</h1>
             <p className="setup-hint">
               {draft.length
-                ? `${draft.length} ${draft.length === 1 ? "habit" : "habits"} ready for today.`
-                : "Add habits whenever you want from the dashboard."}
+                ? t(
+                    draft.length === 1
+                      ? "{n} habit ready for today."
+                      : "{n} habits ready for today.",
+                    { n: draft.length },
+                  )
+                : t("Add habits whenever you want from the dashboard.")}
             </p>
             <div className="ready-row">
               <div>
-                <p className="row-label">Start at login</p>
-                <p className="setup-hint">Off by default. You can change this in Settings.</p>
+                <p className="row-label">{t("Start at login")}</p>
+                <p className="setup-hint">{t("Off by default. You can change this in Settings.")}</p>
               </div>
-              <Toggle checked={startAtLogin} onChange={setStartAtLogin} label="Start at login" />
+              <Toggle checked={startAtLogin} onChange={setStartAtLogin} label={t("Start at login")} />
             </div>
             <button type="button" className="btn btn-primary btn-lg" onClick={finish}>
-              Open dashboard
+              {t("Open dashboard")}
             </button>
           </div>
         ) : null}
@@ -360,7 +371,7 @@ export function Setup() {
       {step !== "hello" && step !== "ready" ? (
         <div className="setup-footer">
           <button type="button" className="btn btn-primary" onClick={next}>
-            Continue
+            {t("Continue")}
           </button>
         </div>
       ) : null}

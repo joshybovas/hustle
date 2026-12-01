@@ -2,7 +2,8 @@ import { useState } from "react";
 import { Archive, Ellipsis, GripVertical, Plus, RotateCcw } from "lucide-react";
 import { useStore } from "../../lib/store";
 import type { Habit } from "../../lib/types";
-import { WEEKDAY_LETTERS, WEEK_ORDER, WEEKDAY_LONG, dayLabel } from "../../lib/date";
+import { WEEK_ORDER, dayLabel, weekdayLetter, weekdayName } from "../../lib/date";
+import { t } from "../../lib/i18n";
 import { daysFor } from "../../lib/score";
 import { HABIT_ICONS, ICON_NAMES, habitIcon } from "../../lib/icons";
 import { Modal, Popover } from "../Overlay";
@@ -53,14 +54,15 @@ export function HabitsScreen({
 
       <header className="page-head">
         <div>
-          <h1 className="page-title">Habits</h1>
+          <h1 className="page-title">{t("Habits")}</h1>
           <p className="card-sub">
-            {active.length} active{archived.length ? ` · ${archived.length} archived` : ""}
+            {t("{n} active", { n: active.length })}
+            {archived.length ? ` · ${t("{n} archived", { n: archived.length })}` : ""}
           </p>
         </div>
         <button type="button" className="btn btn-primary" onClick={onAdd}>
           <Plus size={16} strokeWidth={1.5} aria-hidden="true" />
-          Add habit
+          {t("Add habit")}
         </button>
       </header>
 
@@ -68,10 +70,10 @@ export function HabitsScreen({
 
       {active.length === 0 ? (
         <section className="card empty-block">
-          <p className="empty-title">No habits yet</p>
-          <p className="empty-sub">Start with one you can keep tomorrow.</p>
+          <p className="empty-title">{t("No habits yet")}</p>
+          <p className="empty-sub">{t("Start with one you can keep tomorrow.")}</p>
           <button type="button" className="btn btn-primary" onClick={onAdd}>
-            Add habit
+            {t("Add habit")}
           </button>
         </section>
       ) : (
@@ -106,7 +108,7 @@ export function HabitsScreen({
                 <button
                   type="button"
                   className="icon-btn habit-icon-btn"
-                  aria-label={`Change icon for ${habit.name}`}
+                  aria-label={t("Change icon for {name}", { name: habit.name })}
                   onClick={(e) => setIconFor({ id: habit.id, el: e.currentTarget })}
                 >
                   <Icon size={16} strokeWidth={1.5} aria-hidden="true" />
@@ -117,7 +119,7 @@ export function HabitsScreen({
                     className="input inline-input"
                     value={renameValue}
                     autoFocus
-                    aria-label={`Rename ${habit.name}`}
+                    aria-label={t("Rename {name}", { name: habit.name })}
                     onChange={(e) => setRenameValue(e.target.value)}
                     onBlur={() => commitRename(habit)}
                     onKeyDown={(e) => {
@@ -138,7 +140,7 @@ export function HabitsScreen({
                   </button>
                 )}
 
-                <div className="day-chips" role="group" aria-label={`${habit.name} schedule`}>
+                <div className="day-chips" role="group" aria-label={t("{name} schedule", { name: habit.name })}>
                   {WEEK_ORDER.map((d) => (
                     <button
                       key={d}
@@ -146,16 +148,16 @@ export function HabitsScreen({
                       className="day-chip"
                       data-active={days.includes(d)}
                       aria-pressed={days.includes(d)}
-                      aria-label={`${habit.name} on ${WEEKDAY_LONG[d]}`}
+                      aria-label={`${habit.name} · ${weekdayName(d)}`}
                       onClick={() => toggleDay(habit, d)}
                     >
-                      {WEEKDAY_LETTERS[d]}
+                      {weekdayLetter(d)}
                     </button>
                   ))}
                 </div>
 
                 <IconButton
-                  label={`More for ${habit.name}`}
+                  label={t("More for {name}", { name: habit.name })}
                   onClick={(e) => setMenuFor({ id: habit.id, el: e.currentTarget })}
                 >
                   <Ellipsis size={16} strokeWidth={1.5} aria-hidden="true" />
@@ -168,7 +170,7 @@ export function HabitsScreen({
 
       {archived.length ? (
         <section className="archived-block">
-          <h2 className="section-title">Archived</h2>
+          <h2 className="section-title">{t("Archived")}</h2>
           <ul className="habit-list">
             {archived.map((habit) => {
               const Icon = habitIcon(habit.icon);
@@ -178,7 +180,7 @@ export function HabitsScreen({
                   <Icon size={16} strokeWidth={1.5} className="row-icon" aria-hidden="true" />
                   <span className="habit-name muted">{habit.name}</span>
                   <span className="card-sub tabular" style={{ marginLeft: "auto" }}>
-                    {habit.archived ? `Archived ${dayLabel(habit.archived)}` : ""}
+                    {habit.archived ? t("Archived {date}", { date: dayLabel(habit.archived) }) : ""}
                   </span>
                   <button
                     type="button"
@@ -186,7 +188,7 @@ export function HabitsScreen({
                     onClick={() => actions.restoreHabit(habit.id)}
                   >
                     <RotateCcw size={14} strokeWidth={1.5} aria-hidden="true" />
-                    Restore
+                    {t("Restore")}
                   </button>
                 </li>
               );
@@ -205,7 +207,7 @@ export function HabitsScreen({
               onEdit(menuHabit);
             }}
           >
-            Edit
+            {t("Edit")}
           </button>
           <button
             type="button"
@@ -216,7 +218,7 @@ export function HabitsScreen({
             }}
           >
             <Archive size={14} strokeWidth={1.5} aria-hidden="true" />
-            Archive
+            {t("Archive")}
           </button>
           <button
             type="button"
@@ -226,7 +228,7 @@ export function HabitsScreen({
               setMenuFor(null);
             }}
           >
-            Delete
+            {t("Delete")}
           </button>
         </Popover>
       ) : null}
@@ -258,15 +260,16 @@ export function HabitsScreen({
 
       <Modal open={!!confirmDelete} onClose={() => setConfirmDelete(null)} labelledBy="delete-habit-title">
         <h2 className="modal-title" id="delete-habit-title">
-          Delete habit?
+          {t("Delete habit?")}
         </h2>
         <p className="modal-text">
-          {confirmDelete?.name} and its history will be removed. Archiving keeps the history
-          instead.
+          {t("{name} and its history will be removed. Archiving keeps the history instead.", {
+            name: confirmDelete?.name ?? "",
+          })}
         </p>
         <div className="modal-actions">
           <button type="button" className="btn btn-quiet" onClick={() => setConfirmDelete(null)}>
-            Cancel
+            {t("Cancel")}
           </button>
           <button
             type="button"
@@ -276,7 +279,7 @@ export function HabitsScreen({
               setConfirmDelete(null);
             }}
           >
-            Delete
+            {t("Delete")}
           </button>
         </div>
       </Modal>

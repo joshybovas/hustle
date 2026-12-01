@@ -6,6 +6,7 @@ import { scheduledOn } from "../lib/score";
 import { habitIcon } from "../lib/icons";
 import { percent } from "../lib/format";
 import { Checkmark, IconButton } from "./ui";
+import { t } from "../lib/i18n";
 
 export function TodayChecklist({ onEdit }: { onEdit: (habit: Habit) => void }) {
   const { state, today, done, actions } = useStore();
@@ -15,14 +16,14 @@ export function TodayChecklist({ onEdit }: { onEdit: (habit: Habit) => void }) {
   const pct = percent(completed, habits.length);
 
   return (
-    <section className="card checklist" aria-label="Today's checklist">
+    <section className="card checklist" aria-label={t("Today")}>
       <header className="card-head">
-        <h2 className="card-title">Today</h2>
+        <h2 className="card-title">{t("Today")}</h2>
         <span className="card-figure tabular">{pct}%</span>
       </header>
 
       {habits.length === 0 ? (
-        <p className="empty-sub slim">Nothing scheduled today.</p>
+        <p className="empty-sub slim">{t("Nothing scheduled today.")}</p>
       ) : (
         <ul className="check-list">
           {habits.map((habit) => {
@@ -34,7 +35,7 @@ export function TodayChecklist({ onEdit }: { onEdit: (habit: Habit) => void }) {
                   type="button"
                   className="check-btn"
                   aria-pressed={isDone}
-                  aria-label={`${habit.name}, ${isDone ? "done" : "not done"}`}
+                  aria-label={`${habit.name}, ${t(isDone ? "done" : "not done")}`}
                   onClick={() => actions.toggleMark(habit.id, today)}
                 >
                   <Checkmark />
@@ -42,7 +43,7 @@ export function TodayChecklist({ onEdit }: { onEdit: (habit: Habit) => void }) {
                 <Icon size={15} strokeWidth={1.5} className="row-icon" aria-hidden="true" />
                 <span className="check-name">{habit.name}</span>
                 <IconButton
-                  label={`Edit ${habit.name}`}
+                  label={t("Edit {name}", { name: habit.name })}
                   className="row-edit"
                   onClick={() => onEdit(habit)}
                 >
@@ -68,8 +69,8 @@ export function TodayChecklist({ onEdit }: { onEdit: (habit: Habit) => void }) {
         <input
           className="quick-input"
           value={quick}
-          placeholder="Add a habit"
-          aria-label="Quick add habit"
+          placeholder={t("Add a habit")}
+          aria-label={t("Quick add habit")}
           maxLength={48}
           onChange={(e) => setQuick(e.target.value)}
         />

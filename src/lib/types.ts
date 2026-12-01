@@ -27,6 +27,7 @@ export type Cycle = {
 export type Theme = "blush" | "lavender" | "sage" | "darkRose";
 
 export type Settings = {
+  language: string; // "en" | "es" | "fr" | "de" | "it" | "pt"
   reminderTime: string; // HH:MM
   reminderEnabled: boolean;
   startAtLogin: boolean;

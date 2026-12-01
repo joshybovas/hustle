@@ -2,7 +2,7 @@ import { useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useStore } from "../../lib/store";
 import {
-  MONTH_NAMES,
+  monthName,
   addDays,
   diffDays,
   fullDayLabel,
@@ -14,6 +14,7 @@ import {
   todayISO,
   weekdayOf,
 } from "../../lib/date";
+import { t } from "../../lib/i18n";
 import { Modal } from "../Overlay";
 import { IconButton } from "../ui";
 import { Logo } from "../Logo";
@@ -21,7 +22,7 @@ import { NavRow } from "../NavRow";
 
 function shortDate(date: string): string {
   const d = parseISO(date);
-  return `${d.getDate()} ${MONTH_NAMES[d.getMonth()].slice(0, 3)}`;
+  return `${d.getDate()} ${monthName(d.getMonth()).slice(0, 3)}`;
 }
 
 export function DivineScreen() {
@@ -89,14 +90,14 @@ export function DivineScreen() {
 
       <header className="page-head">
         <div>
-          <h1 className="page-title">Divine</h1>
-          <p className="card-sub">Kept on this computer, separate from everything else</p>
+          <h1 className="page-title">{t("Divine")}</h1>
+          <p className="card-sub">{t("Kept on this computer, separate from everything else")}</p>
         </div>
         <div className="month-nav">
-          <IconButton label="Previous month" onClick={() => setYm(shiftMonth(year, month, -1))}>
+          <IconButton label={t("Previous month")} onClick={() => setYm(shiftMonth(year, month, -1))}>
             <ChevronLeft size={16} strokeWidth={1.5} aria-hidden="true" />
           </IconButton>
-          <IconButton label="Next month" onClick={() => setYm(shiftMonth(year, month, 1))}>
+          <IconButton label={t("Next month")} onClick={() => setYm(shiftMonth(year, month, 1))}>
             <ChevronRight size={16} strokeWidth={1.5} aria-hidden="true" />
           </IconButton>
         </div>
@@ -106,15 +107,15 @@ export function DivineScreen() {
 
       <div className="divine-stats">
         <div className="stat-tile">
-          <span className="card-sub">Cycle day</span>
+          <span className="card-sub">{t("Cycle day")}</span>
           <span className="figure-sm tabular">{cycleDay ?? "—"}</span>
         </div>
         <div className="stat-tile">
-          <span className="card-sub">Average cycle</span>
-          <span className="figure-sm tabular">{average ? `${average} days` : "—"}</span>
+          <span className="card-sub">{t("Average cycle")}</span>
+          <span className="figure-sm tabular">{average ? t("{n} days", { n: average }) : "—"}</span>
         </div>
         <div className="stat-tile">
-          <span className="card-sub">Next start (estimate)</span>
+          <span className="card-sub">{t("Next start (estimate)")}</span>
           <span className="figure-sm tabular">{estimate ? shortDate(estimate) : "—"}</span>
         </div>
       </div>
@@ -123,11 +124,11 @@ export function DivineScreen() {
         <header className="card-head">
           <h2 className="card-title">{monthTitle(year, month)}</h2>
           <span className="card-sub">
-            {openCycle ? "Tap a day to end this period" : "Tap a day to mark a period"}
+            {openCycle ? t("Tap a day to end this period") : t("Tap a day to mark a period")}
           </span>
         </header>
 
-        <div className="divine-grid" role="grid" aria-label={`${monthTitle(year, month)} cycle marks`}>
+        <div className="divine-grid" role="grid" aria-label={t("{month} cycle marks", { month: monthTitle(year, month) })}>
           {["M", "T", "W", "T", "F", "S", "S"].map((letter, i) => (
             <span key={`h-${i}`} className="divine-weekday" aria-hidden="true">
               {letter}
@@ -158,14 +159,14 @@ export function DivineScreen() {
           <div className="cycle-note">
             <p className="row-label">
               {selectedCycle.start}
-              {selectedCycle.end ? ` – ${selectedCycle.end}` : " — tap a day to end"}
+              {selectedCycle.end ? ` – ${selectedCycle.end}` : ` — ${t("tap a day to end")}`}
             </p>
             <textarea
               className="input textarea"
               rows={2}
               maxLength={120}
-              placeholder="A short note"
-              aria-label="Note for this cycle"
+              placeholder={t("A short note")}
+              aria-label={t("Note for this cycle")}
               value={selectedCycle.note ?? ""}
               onChange={(e) => actions.setCycleNote(selectedCycle.id, e.target.value)}
             />
@@ -178,12 +179,12 @@ export function DivineScreen() {
                   setSelected(null);
                 }}
               >
-                Remove this mark
+                {t("Remove this mark")}
               </button>
               <span className="card-sub">
                 {selectedCycle.end
-                  ? `${diffDays(selectedCycle.end, selectedCycle.start) + 1} days`
-                  : "Open period"}
+                  ? t("{n} days", { n: diffDays(selectedCycle.end, selectedCycle.start) + 1 })
+                  : t("Open period")}
               </span>
             </div>
           </div>
@@ -192,8 +193,10 @@ export function DivineScreen() {
 
       <div className="divine-foot">
         <p className="card-sub">
-          {cycles.length} logged {cycles.length === 1 ? "cycle" : "cycles"} · {monthKey(today)} · not
-          part of scores, streaks or reminders
+          {cycles.length === 1
+            ? t("{n} logged cycle", { n: cycles.length })
+            : t("{n} logged cycles", { n: cycles.length })}{" "}
+          · {monthKey(today)} {t("· not part of scores, streaks or reminders")}
         </p>
         <button
           type="button"
@@ -201,18 +204,20 @@ export function DivineScreen() {
           onClick={() => setEraseOpen(true)}
           disabled={!cycles.length}
         >
-          Erase Divine data
+          {t("Erase Divine data")}
         </button>
       </div>
 
       <Modal open={eraseOpen} onClose={() => setEraseOpen(false)} labelledBy="erase-divine-title">
         <h2 className="modal-title" id="erase-divine-title">
-          Erase Divine data?
+          {t("Erase Divine data?")}
         </h2>
-        <p className="modal-text">Every marked day and note in Divine is removed. Habits stay as they are.</p>
+        <p className="modal-text">
+          {t("Every marked day and note in Divine is removed. Habits stay as they are.")}
+        </p>
         <div className="modal-actions">
           <button type="button" className="btn btn-quiet" onClick={() => setEraseOpen(false)}>
-            Cancel
+            {t("Cancel")}
           </button>
           <button
             type="button"
@@ -223,7 +228,7 @@ export function DivineScreen() {
               setEraseOpen(false);
             }}
           >
-            Erase
+            {t("Erase")}
           </button>
         </div>
       </Modal>

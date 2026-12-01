@@ -1,4 +1,6 @@
-export const AFFIRMATIONS = [
+import { language } from "./i18n";
+
+const EN = [
   "You showed up, and that counts",
   "Small steps still move you forward",
   "Steady is a way of being brave",
@@ -66,9 +68,98 @@ export const AFFIRMATIONS = [
   "Your why is enough",
 ];
 
+
+const ES = [
+  "Te presentaste, y eso cuenta",
+  "Los pasos pequeños también te llevan lejos",
+  "La constancia es una forma de valentía",
+  "Puedes ir a tu propio ritmo",
+  "El progreso se esconde en los días normales",
+  "Tu constancia es fuerza silenciosa",
+  "Empieza de nuevo tantas veces como necesites",
+  "Hoy solo pide hoy",
+  "Cuídate como cuidas a quien amas",
+  "Estás construyendo algo real",
+  "Un esfuerzo honesto es suficiente",
+  "Descansar también es parte del trabajo",
+  "No hace falta terminar para estar orgullosa",
+  "La suavidad te lleva más lejos que la fuerza",
+];
+
+const FR = [
+  "Tu étais là, et cela compte",
+  "Les petits pas avancent aussi",
+  "La régularité est une forme de courage",
+  "Tu as le droit d'aller à ton rythme",
+  "Le progrès se cache dans les jours ordinaires",
+  "Ta constance est une force tranquille",
+  "Recommence autant de fois que nécessaire",
+  "Aujourd'hui ne demande qu'aujourd'hui",
+  "Prends soin de toi comme d'une personne aimée",
+  "Tu construis quelque chose de réel",
+  "Un effort honnête suffit",
+  "Le repos fait partie du travail",
+  "Pas besoin d'avoir fini pour être fière",
+  "La douceur mène plus loin que la force",
+];
+
+const DE = [
+  "Du warst da, und das zählt",
+  "Kleine Schritte bringen dich auch voran",
+  "Beständigkeit ist eine Form von Mut",
+  "Du darfst dein eigenes Tempo gehen",
+  "Fortschritt versteckt sich in gewöhnlichen Tagen",
+  "Deine Konstanz ist stille Stärke",
+  "Fang so oft neu an, wie du brauchst",
+  "Heute verlangt nur heute",
+  "Sorg für dich wie für einen geliebten Menschen",
+  "Du baust etwas Echtes",
+  "Eine ehrliche Anstrengung reicht",
+  "Ruhe gehört zur Arbeit",
+  "Du musst nicht fertig sein, um stolz zu sein",
+  "Sanftheit bringt dich weiter als Druck",
+];
+
+const IT = [
+  "Ci sei stata, e conta",
+  "Anche i piccoli passi ti portano avanti",
+  "La costanza è un modo di essere coraggiosa",
+  "Puoi andare al tuo ritmo",
+  "Il progresso si nasconde nei giorni normali",
+  "La tua costanza è forza silenziosa",
+  "Ricomincia quante volte ti serve",
+  "Oggi chiede solo oggi",
+  "Prenditi cura di te come di chi ami",
+  "Stai costruendo qualcosa di reale",
+  "Un impegno onesto basta",
+  "Il riposo fa parte del lavoro",
+  "Non devi aver finito per essere fiera",
+  "La gentilezza ti porta più lontano della forza",
+];
+
+const PT = [
+  "Apareceste, e isso conta",
+  "Passos pequenos também te levam longe",
+  "A constância é uma forma de coragem",
+  "Podes ir ao teu ritmo",
+  "O progresso esconde-se nos dias comuns",
+  "A tua constância é força silenciosa",
+  "Recomeça tantas vezes quantas precisares",
+  "Hoje pede apenas hoje",
+  "Cuida de ti como de quem amas",
+  "Estás a construir algo real",
+  "Um esforço honesto é suficiente",
+  "O descanso faz parte do trabalho",
+  "Não precisas de estar pronta para ter orgulho",
+  "A suavidade leva-te mais longe do que a força",
+];
+
+const BY_LANG: Record<string, string[]> = { en: EN, es: ES, fr: FR, de: DE, it: IT, pt: PT };
+
 /** Stable per-day line so the dashboard does not shuffle on re-render. */
 export function affirmationFor(date: string): string {
   let hash = 0;
   for (let i = 0; i < date.length; i += 1) hash = (hash * 31 + date.charCodeAt(i)) >>> 0;
-  return AFFIRMATIONS[hash % AFFIRMATIONS.length];
+  const list = BY_LANG[language()] ?? EN;
+  return list[hash % list.length];
 }

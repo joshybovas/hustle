@@ -2,7 +2,8 @@ import { useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { Plus } from "lucide-react";
 import { useStore } from "../lib/store";
 import type { Habit } from "../lib/types";
-import { WEEKDAY_LETTERS, fullDayLabel, monthDates, weekdayOf } from "../lib/date";
+import { fullDayLabel, monthDates, weekdayLetter, weekdayOf } from "../lib/date";
+import { t } from "../lib/i18n";
 import { cellState } from "../lib/score";
 import { habitIcon } from "../lib/icons";
 import { Checkmark } from "./ui";
@@ -79,11 +80,11 @@ export function Matrix({ year, month, onAddHabit }: Props) {
   if (!habits.length) {
     return (
       <section className="card matrix-card empty-block">
-        <p className="empty-title">No habits yet</p>
-        <p className="empty-sub">The matrix fills in as you keep them.</p>
+        <p className="empty-title">{t("No habits yet")}</p>
+        <p className="empty-sub">{t("The matrix fills in as you keep them.")}</p>
         <button type="button" className="btn btn-primary" onClick={onAddHabit}>
           <Plus size={16} strokeWidth={1.5} aria-hidden="true" />
-          Add habit
+          {t("Add habit")}
         </button>
       </section>
     );
@@ -92,11 +93,11 @@ export function Matrix({ year, month, onAddHabit }: Props) {
   const columns = `132px repeat(${dates.length}, minmax(0, 1fr))`;
 
   return (
-    <section className="card matrix-card" aria-label="Habit matrix">
+    <section className="card matrix-card" aria-label={t("Habit matrix")}>
       <div
         className="matrix"
         role="grid"
-        aria-label={`Habits for ${month + 1}/${year}`}
+        aria-label={t("Habits for {month}/{year}", { month: month + 1, year })}
         style={{ gridTemplateColumns: columns }}
         onMouseLeave={() => setHover({ row: null, col: null })}
       >
@@ -107,7 +108,7 @@ export function Matrix({ year, month, onAddHabit }: Props) {
             style={{ gridColumn: i + 2, gridRow: 1 }}
             aria-hidden="true"
           >
-            {WEEKDAY_LETTERS[weekdayOf(date)]}
+            {weekdayLetter(weekdayOf(date))}
           </span>
         ))}
 
@@ -122,7 +123,7 @@ export function Matrix({ year, month, onAddHabit }: Props) {
               data-today={isToday}
               data-hot={hover.col === date}
               style={{ gridColumn: i + 2, gridRow: 2 }}
-              aria-label={`${fullDayLabel(date)}${hasNote ? ", has a note" : ""}`}
+              aria-label={`${fullDayLabel(date)}${hasNote ? `, ${t("has a note")}` : ""}`}
               onClick={(e) => {
                 setNoteAnchor(e.currentTarget);
                 setNoteDate(date);
@@ -172,7 +173,7 @@ export function Matrix({ year, month, onAddHabit }: Props) {
                     data-row-hot={hover.row === habit.id}
                     style={{ gridColumn: c + 2, gridRow: r + 3 }}
                     tabIndex={focus.r === r && focus.c === c ? 0 : -1}
-                    aria-label={`${habit.name}, ${fullDayLabel(date)}, ${STATE_LABEL[st]}`}
+                    aria-label={`${habit.name}, ${fullDayLabel(date)}, ${t(STATE_LABEL[st] ?? st)}`}
                     aria-disabled={!interactive}
                     onFocus={() => setFocus({ r, c })}
                     onMouseEnter={() => setHover({ row: habit.id, col: date })}
@@ -198,15 +199,15 @@ export function Matrix({ year, month, onAddHabit }: Props) {
           <p className="pop-title">{fullDayLabel(noteDate)}</p>
           <textarea
             className="note-input"
-            aria-label="Note for this day"
-            placeholder="A note for this day"
+            aria-label={t("Note for this day")}
+            placeholder={t("A note for this day")}
             value={state.notes[noteDate] ?? ""}
             onChange={(e) => actions.setNote(noteDate, e.target.value)}
             rows={3}
           />
           <div className="pop-actions">
             <button type="button" className="btn btn-quiet" onClick={() => setNoteDate(null)}>
-              Done
+              {t("Done")}
             </button>
           </div>
         </Popover>

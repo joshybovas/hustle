@@ -1,4 +1,5 @@
 import { IS_WOMEN } from "./variant";
+import { t } from "./i18n";
 
 export type Preset = { name: string; icon: string };
 
@@ -22,5 +23,12 @@ const WOMEN_PRESETS: Preset[] = [
   { name: "Sleep before 23:00", icon: "moon" },
 ];
 
-export const PRESETS: Preset[] = IS_WOMEN ? WOMEN_PRESETS : MEN_PRESETS;
+/** Translated at read time, so the chips follow the chosen language. */
+export function presets(): Preset[] {
+  return (IS_WOMEN ? WOMEN_PRESETS : MEN_PRESETS).map((preset) => ({
+    icon: preset.icon,
+    name: t(preset.name),
+  }));
+}
+
 export const MAX_HABITS = 12;
