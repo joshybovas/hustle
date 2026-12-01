@@ -17,8 +17,6 @@
         "minHeight": 640,
         "resizable": true,
         "center": true,
-        "titleBarStyle": "Visible",
-        "hiddenTitle": true,
         "backgroundColor": "#FBF6F3"
       }
     ]

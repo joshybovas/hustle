@@ -116,6 +116,26 @@ jobs:
           open -a /Applications/Hustle.app || echo "open -a failed"
           sleep 6
 
+          # Report what the window server thinks the window has. The native
+          # buttons are drawn by AppKit, not the webview, so on a headless
+          # runner this is the only way to tell "missing" from "unpainted".
+          PROC=""
+          for P in Hustle hustle; do
+            if [ "$(osascript -e "tell application \"System Events\" to (exists process \"$P\")" 2>/dev/null)" = "true" ]; then
+              PROC="$P"
+              break
+            fi
+          done
+          echo "window process: ${PROC:-not found}"
+          if [ -n "$PROC" ]; then
+            osascript -e "tell application \"System Events\" to set frontmost of process \"$PROC\" to true" 2>&1 || echo "activation failed"
+            sleep 3
+            echo "--- buttons ---"
+            osascript -e "tell application \"System Events\" to tell process \"$PROC\" to get name of every button of window 1" 2>&1 || echo "AX read failed"
+            echo "--- window frame ---"
+            osascript -e "tell application \"System Events\" to tell process \"$PROC\" to get {position, size} of window 1" 2>&1 || true
+          fi
+
           STATUS=0
           if kill -0 "$PID" 2>/dev/null; then
             echo "app still running (pid $PID) — launch ok"
