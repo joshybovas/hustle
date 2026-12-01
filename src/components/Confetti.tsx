@@ -41,16 +41,16 @@ const PLANS: Record<BurstKind, Plan> = {
     speed: [3, 10],
   },
   sparkles: {
-    count: 46,
+    count: 80,
     gravity: 0.035,
     fromTop: false,
-    duration: 2300,
+    duration: 2600,
     hue: [330, 370],
     saturation: 70,
     lightness: 72,
     alpha: 0.95,
-    size: [2, 5],
-    speed: [1.4, 4.4],
+    size: [2.6, 6],
+    speed: [1.6, 5],
   },
   snow: {
     count: 110,
@@ -90,6 +90,31 @@ const PLANS: Record<BurstKind, Plan> = {
   },
 };
 
+type Tune = Partial<Pick<Plan, "hue" | "saturation" | "lightness" | "alpha">>;
+
+/** Pale pages swallow the soft versions, so these are deeper and denser. */
+const LIGHT_TUNING: Record<BurstKind, Tune> = {
+  snow: { hue: [205, 215], saturation: 42, lightness: 78, alpha: 0.85 },
+  petals: { hue: [326, 348], saturation: 82, lightness: 64, alpha: 0.9 },
+  leaves: { hue: [16, 40], saturation: 74, lightness: 42, alpha: 0.9 },
+  sparkles: { hue: [38, 56], saturation: 92, lightness: 50, alpha: 0.95 },
+  confetti: {},
+};
+
+/** Reads the page colour, so every theme gets the right palette. */
+function onLightSurface(): boolean {
+  const raw = getComputedStyle(document.documentElement).getPropertyValue("--bg").trim();
+  const match = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(raw);
+  if (!match) return false;
+  const hex = match[1].length === 3 ? match[1].replace(/./g, (c) => c + c) : match[1];
+  const channel = (i: number) => {
+    const s = parseInt(hex.slice(i, i + 2), 16) / 255;
+    return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+  };
+  const luminance = 0.2126 * channel(0) + 0.7152 * channel(2) + 0.0722 * channel(4);
+  return luminance > 0.45;
+}
+
 function shapeFor(kind: BurstKind): "dot" | "square" | "leaf" {
   if (kind === "snow") return "dot";
   if (kind === "leaves") return "leaf";
@@ -115,15 +140,13 @@ export function Burst({ kind, onDone }: { kind: BurstKind; onDone: () => void })
       return;
     }
 
-    const plan = { ...PLANS[kind] };
-    // White on the pale themes is invisible; a cool tint keeps it readable.
-    const root = document.documentElement;
-    const paleTheme = root.dataset.variant === "women" && root.dataset.theme !== "darkRose";
-    if (kind === "snow" && paleTheme) {
-      plan.hue = [205, 215];
-      plan.saturation = 42;
-      plan.lightness = 82;
-      plan.alpha = 0.8;
+    const light = onLightSurface();
+    const plan: Plan = { ...PLANS[kind], ...(light ? LIGHT_TUNING[kind] : {}) };
+    if (kind === "sparkles" && !light) {
+      // Gold reads as summer on the dark theme too.
+      plan.hue = [40, 56];
+      plan.saturation = 88;
+      plan.lightness = 66;
     }
     const shape = shapeFor(kind);
     const dpr = Math.min(2, window.devicePixelRatio || 1);
