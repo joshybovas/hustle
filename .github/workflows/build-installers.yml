@@ -98,6 +98,14 @@ jobs:
           hdiutil detach /tmp/hustle-mnt -quiet || true
           xattr -dr com.apple.quarantine /Applications/Hustle.app || true
 
+          # Seed a finished profile so the screenshot shows the main window and
+          # its navigation rather than the first-run flow.
+          BUNDLE_ID=$(/usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" /Applications/Hustle.app/Contents/Info.plist)
+          STATE_DIR="$HOME/Library/Application Support/$BUNDLE_ID"
+          mkdir -p "$STATE_DIR"
+          printf '%s\n' '{"version":1,"setupComplete":true,"name":"Runner","habits":[{"id":"h1","name":"Read","icon":"book","created":"2020-01-01","schedule":[{"from":"2020-01-01","days":[0,1,2,3,4,5,6]}]},{"id":"h2","name":"Stretch","icon":"activity","created":"2020-01-01","schedule":[{"from":"2020-01-01","days":[0,1,2,3,4,5,6]}]}],"marks":{},"moods":{},"notes":{},"cycles":[],"settings":{"reminderTime":"07:30","reminderEnabled":false,"startAtLogin":false,"theme":"blush","reduceEffects":false,"why":"","divineEnabled":true,"lastReviewWeek":"","whyShownOn":"","whyDismissedOn":""},"updatedAt":"2026-01-01T00:00:00.000Z"}' > "$STATE_DIR/hustle.json"
+          echo "seeded $STATE_DIR/hustle.json"
+
           echo "--- Info.plist ---"
           /usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" /Applications/Hustle.app/Contents/Info.plist
           /usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" /Applications/Hustle.app/Contents/Info.plist
