@@ -7,7 +7,7 @@ import { t } from "../../lib/i18n";
 import { daysFor } from "../../lib/score";
 import { HABIT_ICONS, ICON_NAMES, habitIcon } from "../../lib/icons";
 import { Modal, Popover } from "../Overlay";
-import { IconButton } from "../ui";
+import { HabitTime, IconButton } from "../ui";
 import { Logo } from "../Logo";
 import { NavRow } from "../NavRow";
 
@@ -110,31 +110,34 @@ export function HabitsScreen({
                   <Icon size={16} strokeWidth={1.5} aria-hidden="true" />
                 </button>
 
-                {renaming === habit.id ? (
-                  <input
-                    className="input inline-input"
-                    value={renameValue}
-                    autoFocus
-                    aria-label={t("Rename {name}", { name: habit.name })}
-                    onChange={(e) => setRenameValue(e.target.value)}
-                    onBlur={() => commitRename(habit)}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter") commitRename(habit);
-                      if (e.key === "Escape") setRenaming(null);
-                    }}
-                  />
-                ) : (
-                  <button
-                    type="button"
-                    className="habit-name"
-                    onClick={() => {
-                      setRenaming(habit.id);
-                      setRenameValue(habit.name);
-                    }}
-                  >
-                    {habit.name}
-                  </button>
-                )}
+                <div className="habit-title">
+                  {renaming === habit.id ? (
+                    <input
+                      className="input inline-input"
+                      value={renameValue}
+                      autoFocus
+                      aria-label={t("Rename {name}", { name: habit.name })}
+                      onChange={(e) => setRenameValue(e.target.value)}
+                      onBlur={() => commitRename(habit)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") commitRename(habit);
+                        if (e.key === "Escape") setRenaming(null);
+                      }}
+                    />
+                  ) : (
+                    <button
+                      type="button"
+                      className="habit-name"
+                      onClick={() => {
+                        setRenaming(habit.id);
+                        setRenameValue(habit.name);
+                      }}
+                    >
+                      {habit.name}
+                    </button>
+                  )}
+                  <HabitTime time={habit.time} />
+                </div>
 
                 <div className="day-chips" role="group" aria-label={t("{name} schedule", { name: habit.name })}>
                   {WEEK_ORDER.map((d) => (

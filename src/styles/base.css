@@ -1202,13 +1202,42 @@ dd {
 }
 
 .check-name {
-  flex: 1;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
   font-size: 13px;
   transition: color 200ms var(--ease);
+}
+
+.check-text {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  flex: 1;
+  min-width: 0;
+}
+
+/* A habit's optional time: quiet, and only while its row is hovered or focused. */
+.habit-time {
+  flex: 0 0 auto;
+  font-size: 11px;
+  color: var(--text-3);
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 120ms var(--ease);
+}
+
+.habit-name .habit-time {
+  margin-left: 6px;
+  font-weight: 400;
+}
+
+.check-row:hover .habit-time,
+.check-row:focus-within .habit-time,
+.habit-row:hover .habit-time,
+.habit-row:focus-within .habit-time {
+  opacity: 1;
 }
 
 .check-row[data-done="true"] .check-name {
@@ -2213,8 +2242,29 @@ dd {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  flex: 0 1 auto;
+  min-width: 60px;
+}
+
+.habit-row .inline-input {
+  flex: 1;
+  min-width: 120px;
+}
+
+.habit-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
   flex: 1;
   min-width: 60px;
+}
+
+.habit-title .habit-name {
+  min-width: 0;
+}
+
+.habit-title .habit-time {
+  margin-left: 0;
 }
 
 .habit-row .day-chips {

@@ -1,4 +1,15 @@
 import type { ButtonHTMLAttributes, ReactNode } from "react";
+import { timeLabel } from "../lib/date";
+
+/** A habit's optional time, revealed by the row it sits in while hovered. */
+export function HabitTime({ time }: { time?: string }) {
+  if (!time) return null;
+  return (
+    <span className="habit-time tabular">
+      {timeLabel(time)}
+    </span>
+  );
+}
 
 export function IconButton({
   label,

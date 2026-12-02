@@ -5,7 +5,7 @@ import type { Habit } from "../lib/types";
 import { scheduledOn } from "../lib/score";
 import { habitIcon } from "../lib/icons";
 import { percent } from "../lib/format";
-import { Checkmark, IconButton } from "./ui";
+import { Checkmark, HabitTime, IconButton } from "./ui";
 import { t } from "../lib/i18n";
 
 export function TodayChecklist({ onEdit }: { onEdit: (habit: Habit) => void }) {
@@ -41,7 +41,10 @@ export function TodayChecklist({ onEdit }: { onEdit: (habit: Habit) => void }) {
                   <Checkmark />
                 </button>
                 <Icon size={15} strokeWidth={1.5} className="row-icon" aria-hidden="true" />
-                <span className="check-name">{habit.name}</span>
+                <span className="check-text">
+                  <span className="check-name">{habit.name}</span>
+                  <HabitTime time={habit.time} />
+                </span>
                 <IconButton
                   label={t("Edit {name}", { name: habit.name })}
                   className="row-edit"
