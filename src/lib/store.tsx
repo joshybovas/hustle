@@ -234,8 +234,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const askedPermission = useRef(false);
 
   useEffect(() => {
-    if (!setupComplete || !reminderBody) return;
-    if (!askedPermission.current) {
+    if (!setupComplete) return;
+    // An empty body disarms the timer on the Rust side, so the same call
+    // covers "reminder switched off" and "nothing left open today".
+    if (reminderBody && !askedPermission.current) {
       askedPermission.current = true;
       void ensureNotifications();
     }

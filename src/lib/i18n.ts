@@ -1171,6 +1171,9 @@ const EXTRA: Record<Exclude<Lang, "en">, Record<string, string>> = {
     "{n} day logged": "{n} día registrado",
     "{n} days logged": "{n} días registrados",
     "Reminders only fire while Hustle is running.": "Los recordatorios solo llegan con Hustle abierto.",
+    "Daily reminder": "Recordatorio diario",
+    "Keeps Hustle running so the reminder can arrive.":
+      "Mantiene Hustle abierto para que llegue el recordatorio.",
     "{done} of {scheduled} scheduled habits done": "{done} de {scheduled} hábitos previstos hechos",
     "Today, by time": "Hoy, por hora",
     "Time (optional)": "Hora (opcional)",
@@ -1188,6 +1191,9 @@ const EXTRA: Record<Exclude<Lang, "en">, Record<string, string>> = {
     "{n} day logged": "{n} jour noté",
     "{n} days logged": "{n} jours notés",
     "Reminders only fire while Hustle is running.": "Les rappels ne partent que si Hustle est ouvert.",
+    "Daily reminder": "Rappel quotidien",
+    "Keeps Hustle running so the reminder can arrive.":
+      "Garde Hustle ouvert pour que le rappel arrive.",
     "{done} of {scheduled} scheduled habits done": "{done} sur {scheduled} habitudes prévues faites",
     "Today, by time": "Aujourd'hui, par heure",
     "Time (optional)": "Heure (facultatif)",
@@ -1205,6 +1211,9 @@ const EXTRA: Record<Exclude<Lang, "en">, Record<string, string>> = {
     "{n} day logged": "{n} Tag erfasst",
     "{n} days logged": "{n} Tage erfasst",
     "Reminders only fire while Hustle is running.": "Erinnerungen kommen nur, wenn Hustle läuft.",
+    "Daily reminder": "Tägliche Erinnerung",
+    "Keeps Hustle running so the reminder can arrive.":
+      "Hält Hustle offen, damit die Erinnerung ankommt.",
     "{done} of {scheduled} scheduled habits done": "{done} von {scheduled} geplanten Gewohnheiten erledigt",
     "Today, by time": "Heute nach Uhrzeit",
     "Time (optional)": "Uhrzeit (optional)",
@@ -1222,6 +1231,9 @@ const EXTRA: Record<Exclude<Lang, "en">, Record<string, string>> = {
     "{n} day logged": "{n} giorno registrato",
     "{n} days logged": "{n} giorni registrati",
     "Reminders only fire while Hustle is running.": "I promemoria arrivano solo con Hustle aperto.",
+    "Daily reminder": "Promemoria giornaliero",
+    "Keeps Hustle running so the reminder can arrive.":
+      "Tiene Hustle aperto così il promemoria arriva.",
     "{done} of {scheduled} scheduled habits done": "{done} di {scheduled} abitudini previste fatte",
     "Today, by time": "Oggi, per ora",
     "Time (optional)": "Ora (facoltativa)",
@@ -1239,6 +1251,9 @@ const EXTRA: Record<Exclude<Lang, "en">, Record<string, string>> = {
     "{n} day logged": "{n} dia registado",
     "{n} days logged": "{n} dias registados",
     "Reminders only fire while Hustle is running.": "Os lembretes só chegam com o Hustle aberto.",
+    "Daily reminder": "Lembrete diário",
+    "Keeps Hustle running so the reminder can arrive.":
+      "Mantém o Hustle aberto para o lembrete chegar.",
     "{done} of {scheduled} scheduled habits done": "{done} de {scheduled} hábitos previstos feitos",
     "Today, by time": "Hoje, por hora",
     "Time (optional)": "Hora (opcional)",

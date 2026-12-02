@@ -48,7 +48,11 @@ export function Setup() {
   const [custom, setCustom] = useState("");
   const [reminderTime, setReminderTime] = useState(state.settings.reminderTime);
   const [why, setWhy] = useState(state.settings.why);
-  const [startAtLogin, setStartAtLogin] = useState(state.settings.startAtLogin);
+  // On a first run the reminder is only worth arming if Hustle is there to
+  // send it, so the login item starts on and can be turned off right here.
+  const [startAtLogin, setStartAtLogin] = useState(
+    state.setupComplete ? state.settings.startAtLogin : true,
+  );
   const [permission, setPermission] = useState(() => notificationState());
 
   // The chosen language leads, then the word cycles through the others.
@@ -357,7 +361,9 @@ export function Setup() {
             <div className="ready-row">
               <div>
                 <p className="row-label">{t("Start at login")}</p>
-                <p className="setup-hint">{t("You can change this any time in Settings.")}</p>
+                <p className="setup-hint">
+                  {t("Keeps Hustle running so the reminder can arrive.")}
+                </p>
               </div>
               <Toggle checked={startAtLogin} onChange={setStartAtLogin} label={t("Start at login")} />
             </div>

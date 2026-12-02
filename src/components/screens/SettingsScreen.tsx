@@ -75,8 +75,22 @@ export function SettingsScreen() {
         <h2 className="section-title">{t("Reminders")}</h2>
         <div className="setting-row">
           <div>
-            <p className="row-label">{t("Reminder time")}</p>
+            <p className="row-label">{t("Daily reminder")}</p>
             <p className="card-sub">{t("One notification a day, listing what is still open")}</p>
+          </div>
+          <Toggle
+            checked={state.settings.reminderEnabled}
+            onChange={(next) =>
+              actions.patchSettings(
+                next ? { reminderEnabled: true, startAtLogin: true } : { reminderEnabled: false },
+              )
+            }
+            label={t("Daily reminder")}
+          />
+        </div>
+        <div className="setting-row">
+          <div>
+            <p className="row-label">{t("Reminder time")}</p>
           </div>
           <button
             type="button"
@@ -92,6 +106,11 @@ export function SettingsScreen() {
         <div className="setting-row">
           <div>
             <p className="row-label">{t("Start at login")}</p>
+            {state.settings.reminderEnabled && !state.settings.startAtLogin ? (
+              <p className="card-sub">
+                {t("Reminders only fire while Hustle is running.")}
+              </p>
+            ) : null}
           </div>
           <Toggle
             checked={state.settings.startAtLogin}

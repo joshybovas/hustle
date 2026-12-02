@@ -61,6 +61,39 @@ fn data_file(app: &AppHandle, name: &str) -> Result<PathBuf, String> {
     Ok(dir.join(name))
 }
 
+/// The day a reminder last went out. Kept on disk so restarting Hustle inside
+/// the ninety-minute catch-up window does not send the same nudge twice.
+#[derive(Serialize, Deserialize, Default)]
+struct FiredOn {
+    fired_on: String,
+}
+
+fn read_fired_on(app: &AppHandle) -> String {
+    let Ok(path) = data_file(app, "reminder.json") else {
+        return String::new();
+    };
+    let Ok(raw) = fs::read_to_string(path) else {
+        return String::new();
+    };
+    serde_json::from_str::<FiredOn>(&raw)
+        .map(|fired| fired.fired_on)
+        .unwrap_or_default()
+}
+
+fn write_fired_on(app: &AppHandle, day: &str) {
+    let Ok(path) = data_file(app, "reminder.json") else {
+        return;
+    };
+    if let Some(parent) = path.parent() {
+        let _ = fs::create_dir_all(parent);
+    }
+    if let Ok(text) = serde_json::to_string(&FiredOn {
+        fired_on: day.to_string(),
+    }) {
+        let _ = fs::write(path, text);
+    }
+}
+
 #[tauri::command]
 fn load_state(app: AppHandle) -> Option<String> {
     let path = data_file(&app, "hustle.json").ok()?;
@@ -84,14 +117,18 @@ fn save_state(app: AppHandle, json: String) -> Result<(), String> {
 }
 
 #[tauri::command]
-fn set_reminder(state: tauri::State<'_, Reminder>, time: String, body: String) {
-    if let Ok(mut guard) = state.0.lock() {
-        if guard.time != time {
-            guard.fired_on.clear();
-        }
-        guard.time = time;
-        guard.body = body;
+fn set_reminder(app: AppHandle, state: tauri::State<'_, Reminder>, time: String, body: String) {
+    let Ok(mut guard) = state.0.lock() else {
+        return;
+    };
+    if guard.time != time {
+        guard.fired_on.clear();
+        // A new time is a new chance to fire today, so the day kept on disk
+        // has to forget the old one too.
+        write_fired_on(&app, "");
     }
+    guard.time = time;
+    guard.body = body;
 }
 
 /* --------------------------------------------------------------- window */
@@ -366,8 +403,9 @@ fn spawn_reminder(app: AppHandle) {
             if guard.fired_on == today {
                 continue;
             }
-            guard.fired_on = today;
+            guard.fired_on = today.clone();
         }
+        write_fired_on(&app, &today);
 
         if let Err(err) = app
             .notification()
@@ -464,6 +502,10 @@ pub fn run() {
             set_autostart
         ])
         .setup(|app| {
+            // A reminder sent before a restart still counts for that day.
+            if let Ok(mut guard) = app.state::<Reminder>().0.lock() {
+                guard.fired_on = read_fired_on(app.handle());
+            }
             restore_window(app.handle());
             build_tray(app)?;
             spawn_reminder(app.handle().clone());
