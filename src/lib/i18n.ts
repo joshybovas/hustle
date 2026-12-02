@@ -1305,6 +1305,8 @@ const PROGRESS_EXTRA: Record<Exclude<Lang, "en">, Record<string, string>> = {
     "Progress by year": "Progreso por año",
     "Year in progress": "Año en curso",
     "7-day average": "Media de 7 días",
+    Open: "Pendiente",
+    "30-day consistency": "Constancia de 30 días",
   },
   fr: {
     Progress: "Progression",
@@ -1330,6 +1332,8 @@ const PROGRESS_EXTRA: Record<Exclude<Lang, "en">, Record<string, string>> = {
     "Progress by year": "Progression par année",
     "Year in progress": "Année en cours",
     "7-day average": "Moyenne sur 7 jours",
+    Open: "À faire",
+    "30-day consistency": "Régularité sur 30 jours",
   },
   de: {
     Progress: "Fortschritt",
@@ -1355,6 +1359,8 @@ const PROGRESS_EXTRA: Record<Exclude<Lang, "en">, Record<string, string>> = {
     "Progress by year": "Fortschritt pro Jahr",
     "Year in progress": "Laufendes Jahr",
     "7-day average": "7-Tage-Schnitt",
+    Open: "Offen",
+    "30-day consistency": "Beständigkeit über 30 Tage",
   },
   it: {
     Progress: "Progressi",
@@ -1380,6 +1386,8 @@ const PROGRESS_EXTRA: Record<Exclude<Lang, "en">, Record<string, string>> = {
     "Progress by year": "Progressi per anno",
     "Year in progress": "Anno in corso",
     "7-day average": "Media di 7 giorni",
+    Open: "Da fare",
+    "30-day consistency": "Costanza su 30 giorni",
   },
   pt: {
     Progress: "Progresso",
@@ -1405,6 +1413,8 @@ const PROGRESS_EXTRA: Record<Exclude<Lang, "en">, Record<string, string>> = {
     "Progress by year": "Progresso por ano",
     "Year in progress": "Ano em curso",
     "7-day average": "Média de 7 dias",
+    Open: "Em aberto",
+    "30-day consistency": "Consistência de 30 dias",
   },
 };
 

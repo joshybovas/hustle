@@ -2638,15 +2638,80 @@ dd {
 
 .tl {
   position: relative;
-  padding-top: 10px;
+  margin-top: 2px;
+}
+
+.tl-hint {
+  margin: -2px 0 12px;
+  font-size: 11px;
+  color: var(--text-3);
+}
+
+/* axis --------------------------------------------------------------- */
+
+.tl-axis {
+  position: relative;
+  height: 24px;
+  margin-bottom: 12px;
+}
+
+.tl-tick {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  font-size: 10px;
+  color: var(--text-3);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.tl-now-badge {
+  position: absolute;
+  top: -4px;
+  transform: translateX(-50%);
+  display: grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 10px;
+  font-weight: 500;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.14);
+}
+
+/* plot --------------------------------------------------------------- */
+
+.tl-body {
+  position: relative;
+  padding: 4px 0;
+}
+
+.tl-bands {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 8px;
+  pointer-events: none;
+}
+
+.tl-bands i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: var(--surface-2);
+}
+
+.tl-bands .tl-band-now {
+  background: var(--accent);
+  opacity: 0.06;
 }
 
 .tl-grid {
   position: absolute;
-  top: 10px;
-  left: 0;
-  right: 0;
-  bottom: 26px;
+  inset: 0;
   pointer-events: none;
 }
 
@@ -2660,38 +2725,38 @@ dd {
 
 .tl-rows {
   position: relative;
-  min-height: 30px;
+  min-height: 52px;
 }
+
+/* blocks ------------------------------------------------------------- */
 
 .tl-block {
   position: absolute;
-  z-index: 1;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 26px;
-  max-width: 240px;
-  padding: 0 10px;
-  border-radius: 999px;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  width: 236px;
+  height: 52px;
+  padding: 7px 10px;
+  border-radius: 10px;
   border: 1px solid var(--hairline);
   background: var(--surface-2);
-  color: var(--text-2);
-  font-size: 12px;
-  white-space: nowrap;
-  overflow: hidden;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
   cursor: pointer;
-  transition: background 120ms var(--ease), border-color 120ms var(--ease),
-    color 120ms var(--ease);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+  transition: background 120ms var(--ease), border-color 120ms var(--ease);
 }
 
 .tl-block:hover {
   background: var(--surface-3);
+  border-color: var(--hairline-strong);
 }
 
 .tl-block[data-done="true"] {
-  background: var(--accent);
-  border-color: transparent;
-  color: var(--on-accent);
+  border-color: var(--hairline-strong);
 }
 
 .tl-block[data-spaced="true"] {
@@ -2702,54 +2767,102 @@ dd {
   transform: translateX(-100%);
 }
 
-.tl-name {
-  overflow: hidden;
-  text-overflow: ellipsis;
+.tl-top {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
 }
 
-.tl-time {
-  font-size: 11px;
+.tl-top svg {
+  flex: 0 0 auto;
   color: var(--text-3);
 }
 
-.tl-block[data-done="true"] .tl-time {
-  color: var(--on-accent);
-  opacity: 0.75;
+.tl-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 13px;
+}
+
+.tl-block[data-done="true"] .tl-name {
+  color: var(--text-3);
+  text-decoration: line-through;
+  text-decoration-color: var(--hairline-strong);
+}
+
+.tl-time {
+  flex: 0 0 auto;
+  font-size: 10px;
+  color: var(--text-3);
+}
+
+.tl-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.tl-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 16px;
+  padding: 0 7px 0 5px;
+  border-radius: 999px;
+  background: var(--surface-3);
+  font-size: 10px;
+  color: var(--text-3);
+  white-space: nowrap;
+}
+
+.tl-pill i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--text-3);
+}
+
+.tl-block[data-done="true"] .tl-pill {
+  color: var(--accent);
+}
+
+.tl-block[data-done="true"] .tl-pill i {
+  background: var(--accent);
+}
+
+.tl-pct {
+  font-size: 10px;
+  color: var(--text-3);
+}
+
+.tl-bar {
+  flex: 1;
+  height: 3px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--hairline);
+}
+
+.tl-bar i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
 }
 
 .tl-now {
   position: absolute;
-  top: 0;
-  bottom: 24px;
-  z-index: 2;
+  top: -22px;
+  bottom: 0;
+  z-index: 1;
   width: 1px;
   background: var(--accent);
+  opacity: 0.7;
   pointer-events: none;
-}
-
-.tl-now i {
-  position: absolute;
-  top: -3px;
-  left: -3px;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--accent);
-}
-
-.tl-hours {
-  position: relative;
-  height: 16px;
-  margin-top: 4px;
-  font-size: 11px;
-  color: var(--text-3);
-  font-variant-numeric: tabular-nums;
-}
-
-.tl-hours span {
-  position: absolute;
-  transform: translateX(-50%);
-  white-space: nowrap;
 }
 
 /* ---------------------------------------------------------------- progress */

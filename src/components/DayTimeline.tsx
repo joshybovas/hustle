@@ -1,15 +1,17 @@
 import { useStore } from "../lib/store";
 import { habitIcon } from "../lib/icons";
-import { scheduledOn } from "../lib/score";
-import { timeLabel } from "../lib/date";
+import { habitRange, scheduledOn } from "../lib/score";
+import { addDays, fullDayLabel, timeLabel } from "../lib/date";
 import { t } from "../lib/i18n";
 
 const DAY_MIN = 24 * 60;
-const LANE_H = 30;
+const LANE_H = 58;
 /** Blocks closer than this share the next lane instead of colliding. */
-const GAP_MIN = 100;
+const GAP_MIN = 70;
 /** Once a block starts this far along the axis it grows to the left of its time. */
 const FLIP_AT = 68;
+/** Axis ticks every three hours, with night shaded either side of the day. */
+const TICKS = [3, 6, 9, 12, 15, 18, 21];
 
 function toMinutes(value: string): number {
   const [h, m] = value.split(":").map(Number);
@@ -51,6 +53,7 @@ export function DayTimeline() {
   const lanes = Math.max(1, laneEnds.length);
 
   const nowMinutes = now.getHours() * 60 + now.getMinutes();
+  const nowLeft = (nowMinutes / DAY_MIN) * 100;
   const hint = spaced
     ? habits.length
       ? t("No times set. Habits are spaced evenly.")
@@ -63,58 +66,87 @@ export function DayTimeline() {
     <section className="card timeline-card" aria-label={t("Today, by time")}>
       <header className="card-head">
         <h2 className="card-title">{t("Today, by time")}</h2>
-        {hint ? <span className="card-sub">{hint}</span> : null}
+        <span className="card-sub">{fullDayLabel(today)}</span>
       </header>
+
+      {hint ? <p className="tl-hint">{hint}</p> : null}
 
       {habits.length === 0 ? (
         <p className="empty-sub slim">{t("Nothing scheduled today.")}</p>
       ) : (
         <div className="tl">
-          <div className="tl-grid" aria-hidden="true">
-            {[6, 12, 18].map((hour) => (
-              <i key={hour} style={{ left: `${(hour / 24) * 100}%` }} />
-            ))}
-          </div>
-
-          <div className="tl-rows" style={{ height: lanes * LANE_H }}>
-            {placed.map(({ habit, minutes, lane }) => {
-              const Icon = habitIcon(habit.icon);
-              const isDone = done.has(`${habit.id}|${today}`);
-              const left = (minutes / DAY_MIN) * 100;
-              const when = spaced ? "" : `${timeLabel(habit.time as string)}, `;
-              return (
-                <button
-                  key={habit.id}
-                  type="button"
-                  className="tl-block"
-                  data-done={isDone}
-                  data-spaced={spaced || undefined}
-                  data-flip={left > FLIP_AT || undefined}
-                  style={{ left: `${left}%`, top: lane * LANE_H }}
-                  aria-pressed={isDone}
-                  aria-label={`${habit.name}, ${when}${t(isDone ? "done" : "not done")}`}
-                  onClick={() => actions.toggleMark(habit.id, today)}
-                >
-                  <Icon size={13} strokeWidth={1.5} aria-hidden="true" />
-                  <span className="tl-name">{habit.name}</span>
-                  {spaced ? null : (
-                    <span className="tl-time tabular">{timeLabel(habit.time as string)}</span>
-                  )}
-                </button>
-              );
-            })}
-          </div>
-
-          <div className="tl-now" style={{ left: `${(nowMinutes / DAY_MIN) * 100}%` }} aria-hidden="true">
-            <i />
-          </div>
-
-          <div className="tl-hours" aria-hidden="true">
-            {[6, 12, 18].map((hour) => (
-              <span key={hour} style={{ left: `${(hour / 24) * 100}%` }}>
+          <div className="tl-axis" aria-hidden="true">
+            {TICKS.map((hour) => (
+              <span key={hour} className="tl-tick" style={{ left: `${(hour / 24) * 100}%` }}>
                 {timeLabel(`${String(hour).padStart(2, "0")}:00`)}
               </span>
             ))}
+            <span className="tl-now-badge tabular" style={{ left: `${nowLeft}%` }}>
+              {now.getHours()}
+            </span>
+          </div>
+
+          <div className="tl-body">
+            <div className="tl-bands" aria-hidden="true">
+              <i style={{ left: "0%", width: `${(6 / 24) * 100}%` }} />
+              <i style={{ left: `${(21 / 24) * 100}%`, width: `${(3 / 24) * 100}%` }} />
+              <i
+                className="tl-band-now"
+                style={{ left: `${(Math.floor(nowMinutes / 60) / 24) * 100}%`, width: `${(1 / 24) * 100}%` }}
+              />
+            </div>
+
+            <div className="tl-grid" aria-hidden="true">
+              {TICKS.map((hour) => (
+                <i key={hour} style={{ left: `${(hour / 24) * 100}%` }} />
+              ))}
+            </div>
+
+            <div className="tl-rows" style={{ height: lanes * LANE_H }}>
+              {placed.map(({ habit, minutes, lane }) => {
+                const Icon = habitIcon(habit.icon);
+                const isDone = done.has(`${habit.id}|${today}`);
+                const left = (minutes / DAY_MIN) * 100;
+                const when = spaced ? "" : `${timeLabel(habit.time as string)}, `;
+                const rate = habitRange(state, habit, addDays(today, -29), today).rate;
+                const pct = Math.round(rate * 100);
+                return (
+                  <button
+                    key={habit.id}
+                    type="button"
+                    className="tl-block"
+                    data-done={isDone}
+                    data-spaced={spaced || undefined}
+                    data-flip={left > FLIP_AT || undefined}
+                    style={{ left: `${left}%`, top: lane * LANE_H }}
+                    aria-pressed={isDone}
+                    aria-label={`${habit.name}, ${when}${t(isDone ? "done" : "not done")}. ${t("30-day consistency")}: ${pct}%`}
+                    onClick={() => actions.toggleMark(habit.id, today)}
+                  >
+                    <span className="tl-top">
+                      <Icon size={14} strokeWidth={1.5} aria-hidden="true" />
+                      <span className="tl-name">{habit.name}</span>
+                      {spaced ? null : (
+                        <span className="tl-time tabular">{timeLabel(habit.time as string)}</span>
+                      )}
+                    </span>
+
+                    <span className="tl-meta">
+                      <span className="tl-pill">
+                        <i aria-hidden="true" />
+                        {t(isDone ? "Done" : "Open")}
+                      </span>
+                      <span className="tl-pct tabular">{pct}%</span>
+                      <span className="tl-bar" aria-hidden="true">
+                        <i style={{ width: `${pct}%` }} />
+                      </span>
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="tl-now" style={{ left: `${nowLeft}%` }} aria-hidden="true" />
           </div>
         </div>
       )}
