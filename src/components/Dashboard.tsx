@@ -228,6 +228,10 @@ export function Dashboard({ onOpenReview, onEditHabit, onAddHabit }: Props) {
         </div>
       ) : null}
 
+      <TodayChecklist onEdit={onEditHabit} />
+
+      <DayTimeline />
+
       <div className="dash-row1">
         <section className="card score-card" aria-label={t("Discipline score")}>
           <header className="card-head">
@@ -351,23 +355,18 @@ export function Dashboard({ onOpenReview, onEditHabit, onAddHabit }: Props) {
 
       <Matrix year={year} month={month} onAddHabit={onAddHabit} />
 
-      <DayTimeline />
-
-      <div className="dash-row2">
-        <TodayChecklist onEdit={onEditHabit} />
-        <section className="card trend-card" aria-label={t("Consistency trend")}>
-          <header className="card-head">
-            <h2 className="card-title">{t("Consistency trend")}</h2>
-            <span className="card-sub">{t("{n} days", { n: 30 })}</span>
-          </header>
-          <LineChart
-            series={[{ values: trend, className: "line-accent", label: t("Completion") }]}
-            labels={[dayLabel(addDays(today, -29)), t("Today")]}
-            height={132}
-            emptyLabel={t("No closed days yet")}
-          />
-        </section>
-      </div>
+      <section className="card trend-card" aria-label={t("Consistency trend")}>
+        <header className="card-head">
+          <h2 className="card-title">{t("Consistency trend")}</h2>
+          <span className="card-sub">{t("{n} days", { n: 30 })}</span>
+        </header>
+        <LineChart
+          series={[{ values: trend, className: "line-accent", label: t("Completion") }]}
+          labels={[dayLabel(addDays(today, -29)), t("Today")]}
+          height={132}
+          emptyLabel={t("No closed days yet")}
+        />
+      </section>
 
       <div className="dash-row3">
         <section className="card analysis-card" aria-label={t("Habit analysis")}>

@@ -683,12 +683,6 @@ dd {
   align-items: stretch;
 }
 
-.dash-row2 {
-  display: grid;
-  grid-template-columns: minmax(280px, 0.85fr) 2fr;
-  gap: 12px;
-}
-
 .dash-row3 {
   display: grid;
   grid-template-columns: 2fr minmax(260px, 0.85fr);
@@ -2585,7 +2579,6 @@ dd {
   .week-card {
     grid-column: span 2;
   }
-  .dash-row2,
   .dash-row3 {
     grid-template-columns: 1fr;
   }
