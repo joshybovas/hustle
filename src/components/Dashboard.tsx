@@ -32,7 +32,7 @@ import {
   streakOf,
   weekStats,
 } from "../lib/score";
-import { changeLabel } from "../lib/format";
+import { changeLabel, percent } from "../lib/format";
 import { resolveNotificationState } from "../lib/native";
 import { affirmationFor } from "../lib/affirmations";
 import { IS_WOMEN } from "../lib/variant";
@@ -258,7 +258,9 @@ export function Dashboard({ onOpenReview, onEditHabit, onAddHabit }: Props) {
           </header>
           <div className="stat-body">
             <div className="ring-wrap" data-complete={todayStats.scheduled > 0 && todayStats.done === todayStats.scheduled}>
-              <Ring value={todayStats.rate} size={72} stroke={6} />
+              <Ring value={todayStats.rate} size={72} stroke={6}>
+                <span className="ring-num tabular">{percent(todayStats.done, todayStats.scheduled)}%</span>
+              </Ring>
               {IS_WOMEN &&
               ((todayStats.scheduled > 0 && todayStats.done === todayStats.scheduled) ||
                 activeHabits.some((h) => {
@@ -287,7 +289,9 @@ export function Dashboard({ onOpenReview, onEditHabit, onAddHabit }: Props) {
             <h2 className="card-title">{t("This month")}</h2>
           </header>
           <div className="stat-body">
-            <Ring value={monthStats.rate} size={72} stroke={6} />
+            <Ring value={monthStats.rate} size={72} stroke={6}>
+              <span className="ring-num tabular">{percent(monthStats.done, monthStats.scheduled)}%</span>
+            </Ring>
             <p className="stat-meta tabular">
               {monthStats.done}/{monthStats.scheduled}{" "}
               <span className="card-sub">{t("so far")}</span>
