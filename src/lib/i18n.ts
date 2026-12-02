@@ -1304,6 +1304,7 @@ const PROGRESS_EXTRA: Record<Exclude<Lang, "en">, Record<string, string>> = {
     "Best day": "Mejor día",
     "Progress by year": "Progreso por año",
     "Year in progress": "Año en curso",
+    "7-day average": "Media de 7 días",
   },
   fr: {
     Progress: "Progression",
@@ -1328,6 +1329,7 @@ const PROGRESS_EXTRA: Record<Exclude<Lang, "en">, Record<string, string>> = {
     "Best day": "Meilleur jour",
     "Progress by year": "Progression par année",
     "Year in progress": "Année en cours",
+    "7-day average": "Moyenne sur 7 jours",
   },
   de: {
     Progress: "Fortschritt",
@@ -1352,6 +1354,7 @@ const PROGRESS_EXTRA: Record<Exclude<Lang, "en">, Record<string, string>> = {
     "Best day": "Bester Tag",
     "Progress by year": "Fortschritt pro Jahr",
     "Year in progress": "Laufendes Jahr",
+    "7-day average": "7-Tage-Schnitt",
   },
   it: {
     Progress: "Progressi",
@@ -1376,6 +1379,7 @@ const PROGRESS_EXTRA: Record<Exclude<Lang, "en">, Record<string, string>> = {
     "Best day": "Giorno migliore",
     "Progress by year": "Progressi per anno",
     "Year in progress": "Anno in corso",
+    "7-day average": "Media di 7 giorni",
   },
   pt: {
     Progress: "Progresso",
@@ -1400,6 +1404,7 @@ const PROGRESS_EXTRA: Record<Exclude<Lang, "en">, Record<string, string>> = {
     "Best day": "Melhor dia",
     "Progress by year": "Progresso por ano",
     "Year in progress": "Ano em curso",
+    "7-day average": "Média de 7 dias",
   },
 };
 

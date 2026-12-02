@@ -102,11 +102,23 @@ export function Dashboard({ onOpenReview, onEditHabit, onAddHabit }: Props) {
   const yearFrom = `${initial.getFullYear()}-01-01`;
   const yearSeries = useMemo(() => {
     const length = diffDays(`${initial.getFullYear()}-12-31`, yearFrom) + 1;
-    return Array.from({ length }, (_, i) => {
+    const rates = Array.from({ length }, (_, i) => {
       const date = addDays(yearFrom, i);
       if (date > today) return null;
       const c = completionOn(state, date);
       return c.scheduled ? c.rate : null;
+    });
+    /* a week at a time, so a year of single days still reads as a curve */
+    return rates.map((_, i) => {
+      let sum = 0;
+      let count = 0;
+      for (let k = Math.max(0, i - 6); k <= i; k += 1) {
+        const rate = rates[k];
+        if (rate === null) continue;
+        sum += rate;
+        count += 1;
+      }
+      return count ? sum / count : null;
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state, today, yearFrom]);
@@ -438,7 +450,8 @@ export function Dashboard({ onOpenReview, onEditHabit, onAddHabit }: Props) {
           height={150}
         />
         <p className="area-caption tabular">
-          {yearStats.done}/{yearStats.scheduled} <span className="card-sub">{t("so far")}</span>
+          <span className="card-sub">{t("7-day average")}</span> {yearStats.done}/
+          {yearStats.scheduled} <span className="card-sub">{t("so far")}</span>
         </p>
       </section>
 
