@@ -332,10 +332,6 @@ export function ProgressScreen() {
           </header>
           <dl className="review-grid pv-stats">
             <div className="review-stat">
-              <dt>{t("Overall")}</dt>
-              <dd className="tabular">{percent(stats.done, stats.scheduled)}%</dd>
-            </div>
-            <div className="review-stat">
               <dt>{t("Days with data")}</dt>
               <dd className="tabular">{stats.tracked}</dd>
             </div>
@@ -369,9 +365,6 @@ export function ProgressScreen() {
                   <Bar value={row.stats.rate} />
                   <span className="analysis-count tabular">
                     {row.stats.done}/{row.stats.scheduled}
-                  </span>
-                  <span className="analysis-streak tabular">
-                    {percent(row.stats.done, row.stats.scheduled)}%
                   </span>
                 </li>
               ))}

@@ -449,10 +449,7 @@ export function Dashboard({ onOpenReview, onEditHabit, onAddHabit }: Props) {
           todayIndex={diffDays(today, yearFrom)}
           height={150}
         />
-        <p className="area-caption tabular">
-          <span className="card-sub">{t("7-day average")}</span> {yearStats.done}/
-          {yearStats.scheduled} <span className="card-sub">{t("so far")}</span>
-        </p>
+        <p className="area-caption card-sub">{t("7-day average")}</p>
       </section>
 
       <p className="sr-only" role="status">
