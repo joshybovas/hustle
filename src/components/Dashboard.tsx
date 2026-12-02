@@ -38,6 +38,7 @@ import { affirmationFor } from "../lib/affirmations";
 import { IS_WOMEN } from "../lib/variant";
 import { t } from "../lib/i18n";
 import { Bar, LineChart, Ring, WeekBars } from "./Charts";
+import { DayTimeline } from "./DayTimeline";
 import { Matrix } from "./Matrix";
 import { TodayChecklist } from "./TodayChecklist";
 import { IconButton } from "./ui";
@@ -306,6 +307,8 @@ export function Dashboard({ onOpenReview, onEditHabit, onAddHabit }: Props) {
       </div>
 
       <Matrix year={year} month={month} onAddHabit={onAddHabit} />
+
+      <DayTimeline />
 
       <div className="dash-row2">
         <TodayChecklist onEdit={onEditHabit} />

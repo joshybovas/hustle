@@ -42,6 +42,10 @@
   border-radius: 8px;
 }
 
+:root[data-variant="men"] .tl-block {
+  border-radius: 8px;
+}
+
 :root[data-variant="men"] .preset-chip {
   border-radius: 8px;
 }

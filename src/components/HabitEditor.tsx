@@ -2,10 +2,11 @@ import { useEffect, useState } from "react";
 import { useStore } from "../lib/store";
 import type { Habit } from "../lib/types";
 import { HABIT_ICONS, ICON_NAMES } from "../lib/icons";
-import { WEEK_ORDER, weekdayLetter, weekdayName } from "../lib/date";
+import { WEEK_ORDER, timeLabel, weekdayLetter, weekdayName } from "../lib/date";
 import { t } from "../lib/i18n";
 import { MAX_HABITS } from "../lib/presets";
 import { Modal } from "./Overlay";
+import { TimeWheel } from "./TimePicker";
 import { Field } from "./ui";
 
 const ALL_DAYS = [0, 1, 2, 3, 4, 5, 6];
@@ -24,6 +25,9 @@ export function HabitEditor({
   const [name, setName] = useState("");
   const [icon, setIcon] = useState("star");
   const [days, setDays] = useState<number[]>(ALL_DAYS);
+  const [time, setTime] = useState<string | null>(null);
+  const [timeOpen, setTimeOpen] = useState(false);
+  const [draftTime, setDraftTime] = useState("07:00");
 
   useEffect(() => {
     if (!open) return;
@@ -32,10 +36,12 @@ export function HabitEditor({
       setIcon(habit.icon);
       const current = habit.schedule.filter((s) => s.from <= today).pop();
       setDays(current?.days ?? ALL_DAYS);
+      setTime(habit.time ?? null);
     } else {
       setName("");
       setIcon("star");
       setDays(ALL_DAYS);
+      setTime(null);
     }
   }, [open, habit, today]);
 
@@ -49,8 +55,9 @@ export function HabitEditor({
       if (habit.name !== name.trim()) actions.renameHabit(habit.id, name);
       if (habit.icon !== icon) actions.setIcon(habit.id, icon);
       actions.setSchedule(habit.id, days);
+      if ((habit.time ?? null) !== time) actions.setTime(habit.id, time);
     } else {
-      actions.addHabit(name, icon, days);
+      actions.addHabit(name, icon, days, time ?? undefined);
     }
     onClose();
   };
@@ -122,6 +129,27 @@ export function HabitEditor({
         </div>
       </Field>
 
+      <Field label={t("Time (optional)")}>
+        <div className="time-row">
+          <button
+            type="button"
+            className="btn btn-quiet time-btn"
+            data-empty={!time}
+            onClick={() => {
+              setDraftTime(time ?? "07:00");
+              setTimeOpen(true);
+            }}
+          >
+            {time ? timeLabel(time) : t("None")}
+          </button>
+          {time ? (
+            <button type="button" className="link" onClick={() => setTime(null)}>
+              {t("Clear")}
+            </button>
+          ) : null}
+        </div>
+      </Field>
+
       {atLimit ? <p className="field-hint">{t("Twelve active habits is the limit.")}</p> : null}
 
       <div className="modal-actions">
@@ -132,6 +160,33 @@ export function HabitEditor({
           {habit ? t("Save") : t("Add habit")}
         </button>
       </div>
+
+      <Modal
+        open={timeOpen}
+        onClose={() => setTimeOpen(false)}
+        labelledBy="habit-time-title"
+        width={340}
+      >
+        <h2 className="modal-title" id="habit-time-title">
+          {t("Time (optional)")}
+        </h2>
+        <TimeWheel value={draftTime} onChange={setDraftTime} />
+        <div className="modal-actions">
+          <button type="button" className="btn btn-quiet" onClick={() => setTimeOpen(false)}>
+            {t("Cancel")}
+          </button>
+          <button
+            type="button"
+            className="btn btn-primary"
+            onClick={() => {
+              setTime(draftTime);
+              setTimeOpen(false);
+            }}
+          >
+            {t("Save")}
+          </button>
+        </div>
+      </Modal>
     </Modal>
   );
 }

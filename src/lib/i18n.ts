@@ -1172,6 +1172,13 @@ const EXTRA: Record<Exclude<Lang, "en">, Record<string, string>> = {
     "{n} days logged": "{n} días registrados",
     "Reminders only fire while Hustle is running.": "Los recordatorios solo llegan con Hustle abierto.",
     "{done} of {scheduled} scheduled habits done": "{done} de {scheduled} hábitos previstos hechos",
+    "Today, by time": "Hoy, por hora",
+    "Time (optional)": "Hora (opcional)",
+    None: "Sin hora",
+    Clear: "Quitar",
+    "No times set. Habits are spaced evenly.":
+      "Sin horas. Los hábitos se reparten por igual.",
+    "Only habits with a time appear here": "Aquí solo aparecen los hábitos con hora",
   },
   fr: {
     Hello: "Bonjour",
@@ -1182,6 +1189,13 @@ const EXTRA: Record<Exclude<Lang, "en">, Record<string, string>> = {
     "{n} days logged": "{n} jours notés",
     "Reminders only fire while Hustle is running.": "Les rappels ne partent que si Hustle est ouvert.",
     "{done} of {scheduled} scheduled habits done": "{done} sur {scheduled} habitudes prévues faites",
+    "Today, by time": "Aujourd'hui, par heure",
+    "Time (optional)": "Heure (facultatif)",
+    None: "Aucune heure",
+    Clear: "Retirer",
+    "No times set. Habits are spaced evenly.":
+      "Aucune heure. Les habitudes sont réparties par égalité.",
+    "Only habits with a time appear here": "Seules les habitudes avec une heure apparaissent ici",
   },
   de: {
     Hello: "Hallo",
@@ -1192,6 +1206,13 @@ const EXTRA: Record<Exclude<Lang, "en">, Record<string, string>> = {
     "{n} days logged": "{n} Tage erfasst",
     "Reminders only fire while Hustle is running.": "Erinnerungen kommen nur, wenn Hustle läuft.",
     "{done} of {scheduled} scheduled habits done": "{done} von {scheduled} geplanten Gewohnheiten erledigt",
+    "Today, by time": "Heute nach Uhrzeit",
+    "Time (optional)": "Uhrzeit (optional)",
+    None: "Keine Uhrzeit",
+    Clear: "Entfernen",
+    "No times set. Habits are spaced evenly.":
+      "Keine Uhrzeiten. Gewohnheiten sind gleichmäßig verteilt.",
+    "Only habits with a time appear here": "Hier erscheinen nur Gewohnheiten mit Uhrzeit",
   },
   it: {
     Hello: "Ciao",
@@ -1202,6 +1223,13 @@ const EXTRA: Record<Exclude<Lang, "en">, Record<string, string>> = {
     "{n} days logged": "{n} giorni registrati",
     "Reminders only fire while Hustle is running.": "I promemoria arrivano solo con Hustle aperto.",
     "{done} of {scheduled} scheduled habits done": "{done} di {scheduled} abitudini previste fatte",
+    "Today, by time": "Oggi, per ora",
+    "Time (optional)": "Ora (facoltativa)",
+    None: "Nessun orario",
+    Clear: "Rimuovi",
+    "No times set. Habits are spaced evenly.":
+      "Nessun orario. Le abitudini sono distribuite in modo uniforme.",
+    "Only habits with a time appear here": "Qui compaiono solo le abitudini con un orario",
   },
   pt: {
     Hello: "Olá",
@@ -1212,6 +1240,13 @@ const EXTRA: Record<Exclude<Lang, "en">, Record<string, string>> = {
     "{n} days logged": "{n} dias registados",
     "Reminders only fire while Hustle is running.": "Os lembretes só chegam com o Hustle aberto.",
     "{done} of {scheduled} scheduled habits done": "{done} de {scheduled} hábitos previstos feitos",
+    "Today, by time": "Hoje, por hora",
+    "Time (optional)": "Hora (opcional)",
+    None: "Sem hora",
+    Clear: "Remover",
+    "No times set. Habits are spaced evenly.":
+      "Sem horas. Os hábitos ficam espaçados por igual.",
+    "Only habits with a time appear here": "Aqui só aparecem hábitos com hora",
   },
 };
 

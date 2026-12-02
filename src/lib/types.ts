@@ -10,6 +10,8 @@ export type Habit = {
   id: string;
   name: string;
   icon: string;
+  /** Optional time of day, HH:MM. Habits without one are left off the timeline. */
+  time?: string;
   created: string; // YYYY-MM-DD
   archived?: string; // YYYY-MM-DD, active strictly before this day
   schedule: ScheduleEntry[];

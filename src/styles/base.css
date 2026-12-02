@@ -2566,3 +2566,138 @@ dd {
 :root[data-platform="macos"] .setup-top {
   padding-top: 12px;
 }
+
+/* ---------------------------------------------------------------- timeline */
+
+.time-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.time-btn {
+  min-width: 96px;
+  justify-content: flex-start;
+  font-variant-numeric: tabular-nums;
+}
+
+.time-btn[data-empty="true"] {
+  color: var(--text-3);
+  border-style: dashed;
+}
+
+.tl {
+  position: relative;
+  padding-top: 10px;
+}
+
+.tl-grid {
+  position: absolute;
+  top: 10px;
+  left: 0;
+  right: 0;
+  bottom: 26px;
+  pointer-events: none;
+}
+
+.tl-grid i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--hairline);
+}
+
+.tl-rows {
+  position: relative;
+  min-height: 30px;
+}
+
+.tl-block {
+  position: absolute;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  max-width: 240px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 1px solid var(--hairline);
+  background: var(--surface-2);
+  color: var(--text-2);
+  font-size: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  cursor: pointer;
+  transition: background 120ms var(--ease), border-color 120ms var(--ease),
+    color 120ms var(--ease);
+}
+
+.tl-block:hover {
+  background: var(--surface-3);
+}
+
+.tl-block[data-done="true"] {
+  background: var(--accent);
+  border-color: transparent;
+  color: var(--on-accent);
+}
+
+.tl-block[data-spaced="true"] {
+  border-style: dashed;
+}
+
+.tl-block[data-flip="true"] {
+  transform: translateX(-100%);
+}
+
+.tl-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tl-time {
+  font-size: 11px;
+  color: var(--text-3);
+}
+
+.tl-block[data-done="true"] .tl-time {
+  color: var(--on-accent);
+  opacity: 0.75;
+}
+
+.tl-now {
+  position: absolute;
+  top: 0;
+  bottom: 24px;
+  z-index: 2;
+  width: 1px;
+  background: var(--accent);
+  pointer-events: none;
+}
+
+.tl-now i {
+  position: absolute;
+  top: -3px;
+  left: -3px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.tl-hours {
+  position: relative;
+  height: 16px;
+  margin-top: 4px;
+  font-size: 11px;
+  color: var(--text-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.tl-hours span {
+  position: absolute;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}

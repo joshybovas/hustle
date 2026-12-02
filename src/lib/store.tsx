@@ -77,6 +77,8 @@ export function normalize(raw: unknown): State | null {
       id: h.id,
       name: typeof h.name === "string" ? h.name : "Habit",
       icon: typeof h.icon === "string" ? h.icon : "star",
+      time:
+        typeof h.time === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(h.time) ? h.time : undefined,
       created: typeof h.created === "string" ? h.created : todayISO(),
       archived: typeof h.archived === "string" ? h.archived : undefined,
       schedule: Array.isArray(h.schedule)
@@ -126,10 +128,11 @@ type Actions = {
   toggleMark: (habitId: string, date: string) => void;
   setNote: (date: string, text: string) => void;
   setMood: (date: string, patch: { mood?: number; motivation?: number }) => void;
-  addHabit: (name: string, icon: string, days: number[]) => void;
+  addHabit: (name: string, icon: string, days: number[], time?: string) => void;
   renameHabit: (id: string, name: string) => void;
   setIcon: (id: string, icon: string) => void;
   setSchedule: (id: string, days: number[]) => void;
+  setTime: (id: string, time: string | null) => void;
   archiveHabit: (id: string) => void;
   restoreHabit: (id: string) => void;
   deleteHabit: (id: string) => void;
@@ -302,7 +305,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         });
       },
 
-      addHabit(name, icon, days) {
+      addHabit(name, icon, days, time) {
         const clean = name.trim();
         if (!clean) return;
         setState((prev) => {
@@ -312,6 +315,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
             id: newId(),
             name: clean,
             icon,
+            time,
             created: today,
             schedule: [{ from: today, days: [...days].sort() }],
           };
@@ -332,6 +336,15 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       setSchedule(id, days) {
         if (!days.length) return;
         patchHabit(id, (h) => withSchedule(h, days, today));
+      },
+
+      setTime(id, time) {
+        patchHabit(id, (h) => {
+          const next = { ...h };
+          if (time) next.time = time;
+          else delete next.time;
+          return next;
+        });
       },
 
       archiveHabit(id) {
