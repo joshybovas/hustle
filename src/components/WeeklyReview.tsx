@@ -36,7 +36,6 @@ export function WeeklyReview({ open, onClose }: { open: boolean; onClose: () => 
   const best = ranked[0];
   const weakest = ranked[ranked.length - 1];
   const mood = avgMood(state, today, 7);
-  const completionRate = scheduled ? done / scheduled : 0;
 
   return (
     <Sheet open={open} onClose={onClose} labelledBy="review-title">
@@ -95,11 +94,7 @@ export function WeeklyReview({ open, onClose }: { open: boolean; onClose: () => 
       </dl>
 
       <p className="review-note tabular">
-        {t("{done} of {scheduled} scheduled habits done · {pct}% of the week", {
-          done,
-          scheduled,
-          pct: Math.round(completionRate * 100),
-        })}
+        {t("{done} of {scheduled} scheduled habits done", { done, scheduled })}
       </p>
 
       <div className="sheet-actions">

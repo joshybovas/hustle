@@ -1,5 +1,4 @@
 import { useRef, useState } from "react";
-import { Download, Upload } from "lucide-react";
 import { normalize, useStore } from "../../lib/store";
 import type { State, Theme } from "../../lib/types";
 import { IS_WOMEN } from "../../lib/variant";
@@ -93,7 +92,6 @@ export function SettingsScreen() {
         <div className="setting-row">
           <div>
             <p className="row-label">{t("Start at login")}</p>
-            <p className="card-sub">{t("Off by default")}</p>
           </div>
           <Toggle
             checked={state.settings.startAtLogin}
@@ -108,7 +106,6 @@ export function SettingsScreen() {
         <div className="setting-row">
           <div>
             <p className="row-label">{t("App language")}</p>
-            <p className="card-sub">{t("The interface language. Your habits keep their names.")}</p>
           </div>
           <select
             className="input select-input"
@@ -131,7 +128,6 @@ export function SettingsScreen() {
           <div className="setting-row">
             <div>
               <p className="row-label">{t("Theme")}</p>
-              <p className="card-sub">{t("Accent and background tint")}</p>
             </div>
           </div>
           <div className="theme-swatches" role="radiogroup" aria-label={t("Theme")}>
@@ -156,7 +152,6 @@ export function SettingsScreen() {
           <div className="setting-row">
             <div>
               <p className="row-label">{t("Reduce effects")}</p>
-              <p className="card-sub">{t("Flat surfaces instead of blur")}</p>
             </div>
             <Toggle
               checked={state.settings.reduceEffects}
@@ -190,7 +185,6 @@ export function SettingsScreen() {
             <p className="card-sub">{t("A JSON file of habits, marks, moods and settings")}</p>
           </div>
           <button type="button" className="btn btn-secondary" onClick={exportBackup}>
-            <Download size={15} strokeWidth={1.5} aria-hidden="true" />
             {t("Export")}
           </button>
         </div>
@@ -199,7 +193,6 @@ export function SettingsScreen() {
           <div className="setting-row">
             <div>
               <p className="row-label">{t("Include Divine")}</p>
-              <p className="card-sub">{t("Divine data is left out unless you include it")}</p>
             </div>
             <Toggle
               checked={includeDivine}
@@ -215,7 +208,6 @@ export function SettingsScreen() {
             <p className="card-sub">{t("Replaces everything after confirmation")}</p>
           </div>
           <button type="button" className="btn btn-secondary" onClick={() => fileRef.current?.click()}>
-            <Upload size={15} strokeWidth={1.5} aria-hidden="true" />
             {t("Choose file")}
           </button>
           <input

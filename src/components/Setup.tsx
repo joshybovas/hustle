@@ -161,7 +161,7 @@ export function Setup() {
               autoFocus
               onChange={(e) => setName(e.target.value)}
             />
-            <p className="setup-hint">{t("Optional. Without it, greetings drop the name.")}</p>
+            <p className="setup-hint">{t("Optional")}</p>
           </div>
         ) : null}
 
@@ -269,7 +269,7 @@ export function Setup() {
         {step === "schedule" ? (
           <div className="setup-col">
             <h1 className="setup-title">{t("When do they happen?")}</h1>
-            <p className="setup-hint">{t("Every day by default. Narrow any habit to certain weekdays.")}</p>
+            <p className="setup-hint">{t("Every day by default.")}</p>
             {draft.length === 0 ? (
               <p className="empty-sub">{t("No habits yet. You can add them from the dashboard.")}</p>
             ) : (
@@ -318,7 +318,7 @@ export function Setup() {
                     : t("Allow notifications")}
               </button>
               <p className="setup-hint">
-                {t("Reminders only fire while Hustle is running. If notifications are blocked, the dashboard lists what is open instead.")}
+                {t("Reminders only fire while Hustle is running.")}
               </p>
             </div>
           </div>
@@ -357,7 +357,7 @@ export function Setup() {
             <div className="ready-row">
               <div>
                 <p className="row-label">{t("Start at login")}</p>
-                <p className="setup-hint">{t("Off by default. You can change this in Settings.")}</p>
+                <p className="setup-hint">{t("You can change this any time in Settings.")}</p>
               </div>
               <Toggle checked={startAtLogin} onChange={setStartAtLogin} label={t("Start at login")} />
             </div>

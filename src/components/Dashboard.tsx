@@ -6,7 +6,6 @@ import {
   ChevronLeft,
   ChevronRight,
   Minus,
-  Plus,
   X,
 } from "lucide-react";
 import { useStore } from "../lib/store";
@@ -22,7 +21,6 @@ import {
   shiftMonth,
 } from "../lib/date";
 import {
-  avgMood,
   closedRange,
   completionOn,
   currentScore,
@@ -34,12 +32,11 @@ import {
   streakOf,
   weekStats,
 } from "../lib/score";
-import { changeLabel, percent } from "../lib/format";
+import { changeLabel } from "../lib/format";
 import { resolveNotificationState } from "../lib/native";
 import { affirmationFor } from "../lib/affirmations";
 import { IS_WOMEN } from "../lib/variant";
 import { t } from "../lib/i18n";
-import { useTween } from "../lib/motion";
 import { Bar, LineChart, Ring, WeekBars } from "./Charts";
 import { Matrix } from "./Matrix";
 import { TodayChecklist } from "./TodayChecklist";
@@ -63,7 +60,6 @@ export function Dashboard({ onOpenReview, onEditHabit, onAddHabit }: Props) {
 
   const score = currentScore(state, today);
   const change = scoreChange(state, today);
-  const tweenedScore = useTween(score.score ?? 0);
 
   const todayStats = completionOn(state, today);
   const monthStats = monthCompletion(state, today);
@@ -87,7 +83,6 @@ export function Dashboard({ onOpenReview, onEditHabit, onAddHabit }: Props) {
 
   const top = analysis.filter((r) => r.stats.scheduled > 0).slice(0, 5);
   const perfect = perfectDays(state, today);
-  const mood = avgMood(state, today);
 
   const trend = useMemo(
     () =>
@@ -213,7 +208,7 @@ export function Dashboard({ onOpenReview, onEditHabit, onAddHabit }: Props) {
             {score.score === null ? (
               <span className="figure building">{t("Building")}</span>
             ) : (
-              <span className="figure tabular">{Math.round(tweenedScore)}</span>
+              <span className="figure tabular">{Math.round(score.score ?? 0)}</span>
             )}
             {score.score === null ? (
               <span className="card-sub tabular">{t("{n}/7 days", { n: score.tracked })}</span>
@@ -262,9 +257,7 @@ export function Dashboard({ onOpenReview, onEditHabit, onAddHabit }: Props) {
           </header>
           <div className="stat-body">
             <div className="ring-wrap" data-complete={todayStats.scheduled > 0 && todayStats.done === todayStats.scheduled}>
-              <Ring value={todayStats.rate} size={72} stroke={6}>
-                <span className="ring-num tabular">{percent(todayStats.done, todayStats.scheduled)}%</span>
-              </Ring>
+              <Ring value={todayStats.rate} size={72} stroke={6} />
               {IS_WOMEN &&
               ((todayStats.scheduled > 0 && todayStats.done === todayStats.scheduled) ||
                 activeHabits.some((h) => {
@@ -293,9 +286,7 @@ export function Dashboard({ onOpenReview, onEditHabit, onAddHabit }: Props) {
             <h2 className="card-title">{t("This month")}</h2>
           </header>
           <div className="stat-body">
-            <Ring value={monthStats.rate} size={72} stroke={6}>
-              <span className="ring-num tabular">{percent(monthStats.done, monthStats.scheduled)}%</span>
-            </Ring>
+            <Ring value={monthStats.rate} size={72} stroke={6} />
             <p className="stat-meta tabular">
               {monthStats.done}/{monthStats.scheduled}{" "}
               <span className="card-sub">{t("so far")}</span>
@@ -321,7 +312,7 @@ export function Dashboard({ onOpenReview, onEditHabit, onAddHabit }: Props) {
         <section className="card trend-card" aria-label={t("Consistency trend")}>
           <header className="card-head">
             <h2 className="card-title">{t("Consistency trend")}</h2>
-            <span className="card-sub">30 days</span>
+            <span className="card-sub">{t("{n} days", { n: 30 })}</span>
           </header>
           <LineChart
             series={[{ values: trend, className: "line-accent", label: t("Completion") }]}
@@ -338,7 +329,6 @@ export function Dashboard({ onOpenReview, onEditHabit, onAddHabit }: Props) {
             <h2 className="card-title">{t("Habit analysis")}</h2>
             <span className="card-sub tabular">
               {perfect === 1 ? t("{n} perfect day", { n: perfect }) : t("{n} perfect days", { n: perfect })}
-              {mood !== null ? ` · ${t("mood {n}", { n: mood.toFixed(1) })}` : ""}
             </span>
           </header>
 
@@ -355,7 +345,6 @@ export function Dashboard({ onOpenReview, onEditHabit, onAddHabit }: Props) {
                   <span className="analysis-count tabular">
                     {stats.done}/{stats.scheduled}
                   </span>
-                  <span className="analysis-pct tabular">{percent(stats.done, stats.scheduled)}%</span>
                   <span className="analysis-streak tabular">
                     {t("{n}d · best {n2}d", { n: streak.current, n2: streak.best })}
                   </span>
@@ -383,13 +372,11 @@ export function Dashboard({ onOpenReview, onEditHabit, onAddHabit }: Props) {
                   <span className="top-count tabular">
                     {stats.done}/{stats.scheduled}
                   </span>
-                  <span className="top-pct tabular">{percent(stats.done, stats.scheduled)}%</span>
                 </li>
               ))}
             </ol>
           )}
           <button type="button" className="link" onClick={onAddHabit}>
-            <Plus size={13} strokeWidth={1.5} aria-hidden="true" />
             {t("New habit")}
           </button>
         </section>

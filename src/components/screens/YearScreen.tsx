@@ -43,7 +43,6 @@ export function YearScreen() {
       <header className="page-head">
         <div>
           <h1 className="page-title">{year}</h1>
-          <p className="card-sub">{t("Twelve months by consistency")}</p>
         </div>
         <span className="card-sub tabular">
           {t("{n}% overall", { n: percent(totalDone, totalScheduled) })}

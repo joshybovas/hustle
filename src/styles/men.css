@@ -18,7 +18,7 @@
   --radius-control: 6px;
   --radius-cell: 4px;
   --card-blur: none;
-  --shadow: 0 18px 46px rgba(0, 0, 0, 0.66);
+  --shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
   --nav-bg: rgba(255, 255, 255, 0.06);
   --nav-bg-hover: rgba(255, 255, 255, 0.11);
   --nav-border: rgba(255, 255, 255, 0.1);

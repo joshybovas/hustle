@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Archive, Ellipsis, GripVertical, Plus, RotateCcw } from "lucide-react";
+import { Archive, Ellipsis, GripVertical } from "lucide-react";
 import { useStore } from "../../lib/store";
 import type { Habit } from "../../lib/types";
 import { WEEK_ORDER, dayLabel, weekdayLetter, weekdayName } from "../../lib/date";
@@ -55,13 +55,9 @@ export function HabitsScreen({
       <header className="page-head">
         <div>
           <h1 className="page-title">{t("Habits")}</h1>
-          <p className="card-sub">
-            {t("{n} active", { n: active.length })}
-            {archived.length ? ` · ${t("{n} archived", { n: archived.length })}` : ""}
-          </p>
+          <p className="card-sub">{t("{n} active", { n: active.length })}</p>
         </div>
         <button type="button" className="btn btn-primary" onClick={onAdd}>
-          <Plus size={16} strokeWidth={1.5} aria-hidden="true" />
           {t("Add habit")}
         </button>
       </header>
@@ -187,7 +183,6 @@ export function HabitsScreen({
                     className="btn btn-quiet"
                     onClick={() => actions.restoreHabit(habit.id)}
                   >
-                    <RotateCcw size={14} strokeWidth={1.5} aria-hidden="true" />
                     {t("Restore")}
                   </button>
                 </li>

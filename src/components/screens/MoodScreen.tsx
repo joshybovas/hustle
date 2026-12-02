@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 import { useStore } from "../../lib/store";
-import { monthDates, monthName, monthShort, parseISO } from "../../lib/date";
+import { monthDates, monthShort, parseISO } from "../../lib/date";
 import { t } from "../../lib/i18n";
 import { completionOn } from "../../lib/score";
 import { LineChart } from "../Charts";
@@ -72,11 +72,10 @@ export function MoodScreen() {
           <h1 className="page-title">{t("Mood")}</h1>
           <p className="card-sub">
             {logged === 1
-              ? t("{month} · {n} day logged", { month: monthName(d.getMonth()), n: logged })
-              : t("{month} · {n} days logged", { month: monthName(d.getMonth()), n: logged })}
+              ? t("{n} day logged", { n: logged })
+              : t("{n} days logged", { n: logged })}
           </p>
         </div>
-        <span className="card-sub tabular">{t("Today")}</span>
       </header>
 
       <NavRow />
@@ -102,7 +101,7 @@ export function MoodScreen() {
 
       <section className="card">
         <header className="card-head">
-          <h2 className="card-title">{t("Against completion")}</h2>
+          <h2 className="card-title">{t("Mood and completion")}</h2>
           <span className="chart-legend">
             <span className="legend-item"><i className="dot mood" />{t("Mood")}</span>
             <span className="legend-item"><i className="dot motivation" />{t("Motivation")}</span>

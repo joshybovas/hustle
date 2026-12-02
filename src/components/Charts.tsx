@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
 import { weekdayLetter, weekdayOf } from "../lib/date";
 import { t } from "../lib/i18n";
-import { useTween } from "../lib/motion";
 import type { WeekDay } from "../lib/score";
 
 export function Ring({
@@ -17,7 +16,7 @@ export function Ring({
   children?: ReactNode;
   className?: string;
 }) {
-  const p = useTween(Math.max(0, Math.min(1, Number.isFinite(value) ? value : 0)));
+  const p = Math.max(0, Math.min(1, Number.isFinite(value) ? value : 0));
   const r = (size - stroke) / 2;
   const circumference = 2 * Math.PI * r;
 
@@ -51,7 +50,6 @@ export function Ring({
 }
 
 export function WeekBars({ days }: { days: WeekDay[] }) {
-  const reveal = useTween(1, 700);
   return (
     <div className="weekbars">
       {days.map((d) => (
@@ -60,7 +58,7 @@ export function WeekBars({ days }: { days: WeekDay[] }) {
             <div
               className="wb-fill"
               data-empty={d.scheduled === 0}
-              style={{ transform: `scaleY(${Math.max(0.02, d.rate * reveal)})` }}
+              style={{ transform: `scaleY(${d.rate})` }}
             />
           </div>
           <span className="wb-letter">{weekdayLetter(weekdayOf(d.date))}</span>
@@ -81,7 +79,6 @@ export function LineChart({
   height?: number;
   emptyLabel?: string;
 }) {
-  const reveal = useTween(1, 700);
   const width = 320;
   const pad = 6;
   const hasData = series.some((s) => s.values.some((v) => v !== null));
@@ -123,9 +120,6 @@ export function LineChart({
               className={`chart-line ${s.className}`}
               points={d}
               fill="none"
-              pathLength={1}
-              strokeDasharray={1}
-              strokeDashoffset={1 - reveal}
             />
           );
         })}
@@ -151,7 +145,6 @@ export function ColumnChart({
   highlight?: number;
   suffix?: string;
 }) {
-  const reveal = useTween(1, 700);
   return (
     <div className="column-chart">
       {values.map((v, i) => (
@@ -159,7 +152,7 @@ export function ColumnChart({
           <div className="cc-track">
             <div
               className="cc-fill"
-              style={{ transform: `scaleY(${Math.max(0.015, v * reveal)})` }}
+              style={{ transform: `scaleY(${v})` }}
             />
           </div>
           <span className="cc-value">{Math.round(v * 100)}{suffix}</span>
@@ -171,10 +164,9 @@ export function ColumnChart({
 }
 
 export function Bar({ value }: { value: number }) {
-  const reveal = useTween(1, 600);
   return (
     <div className="mini-bar">
-      <div className="mini-bar-fill" style={{ transform: `scaleX(${Math.max(0, value * reveal)})` }} />
+      <div className="mini-bar-fill" style={{ transform: `scaleX(${Math.max(0, value)})` }} />
     </div>
   );
 }

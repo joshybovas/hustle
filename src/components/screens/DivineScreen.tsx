@@ -7,7 +7,6 @@ import {
   diffDays,
   fullDayLabel,
   iso,
-  monthKey,
   monthTitle,
   parseISO,
   shiftMonth,
@@ -91,7 +90,7 @@ export function DivineScreen() {
       <header className="page-head">
         <div>
           <h1 className="page-title">{t("Divine")}</h1>
-          <p className="card-sub">{t("Kept on this computer, separate from everything else")}</p>
+          <p className="card-sub">{t("Kept on this computer")}</p>
         </div>
         <div className="month-nav">
           <IconButton label={t("Previous month")} onClick={() => setYm(shiftMonth(year, month, -1))}>
@@ -195,8 +194,7 @@ export function DivineScreen() {
         <p className="card-sub">
           {cycles.length === 1
             ? t("{n} logged cycle", { n: cycles.length })
-            : t("{n} logged cycles", { n: cycles.length })}{" "}
-          · {monthKey(today)} {t("· not part of scores, streaks or reminders")}
+            : t("{n} logged cycles", { n: cycles.length })}
         </p>
         <button
           type="button"

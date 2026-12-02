@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 
 export function prefersReducedMotion(): boolean {
   if (typeof window === "undefined" || !window.matchMedia) return false;
@@ -15,38 +15,6 @@ export function useMotionOK(): boolean {
     return () => mq.removeEventListener("change", on);
   }, []);
   return ok;
-}
-
-const easeOut = (t: number) => 1 - Math.pow(1 - t, 3);
-
-/** Tween a number with the app's single easing feel. */
-export function useTween(target: number, duration = 620): number {
-  const [value, setValue] = useState(0);
-  const current = useRef(0);
-
-  useEffect(() => {
-    if (prefersReducedMotion()) {
-      current.current = target;
-      setValue(target);
-      return;
-    }
-    const from = current.current;
-    const start = performance.now();
-    let raf = 0;
-
-    const step = (now: number) => {
-      const p = Math.min(1, (now - start) / duration);
-      const v = from + (target - from) * easeOut(p);
-      current.current = v;
-      setValue(v);
-      if (p < 1) raf = requestAnimationFrame(step);
-    };
-
-    raf = requestAnimationFrame(step);
-    return () => cancelAnimationFrame(raf);
-  }, [target, duration]);
-
-  return value;
 }
 
 export function useNow(intervalMs = 30_000): Date {
