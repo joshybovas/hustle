@@ -15,6 +15,7 @@ import { Burst } from "./components/Confetti";
 import { HabitsScreen } from "./components/screens/HabitsScreen";
 import { MoodScreen } from "./components/screens/MoodScreen";
 import { YearScreen } from "./components/screens/YearScreen";
+import { ProgressScreen } from "./components/screens/ProgressScreen";
 import { DivineScreen } from "./components/screens/DivineScreen";
 import { SettingsScreen } from "./components/screens/SettingsScreen";
 
@@ -122,6 +123,7 @@ function Shell() {
             ) : null}
             {route === "mood" ? <MoodScreen /> : null}
             {route === "year" ? <YearScreen /> : null}
+            {route === "progress" ? <ProgressScreen /> : null}
             {route === "divine" ? <DivineScreen /> : null}
             {route === "settings" ? <SettingsScreen /> : null}
           </div>

@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useId, type ReactNode } from "react";
 import { weekdayLetter, weekdayOf } from "../lib/date";
 import { t } from "../lib/i18n";
 import type { WeekDay } from "../lib/score";
@@ -167,6 +167,124 @@ export function Bar({ value }: { value: number }) {
   return (
     <div className="mini-bar">
       <div className="mini-bar-fill" style={{ transform: `scaleX(${Math.max(0, value)})` }} />
+    </div>
+  );
+}
+
+/**
+ * Filled progress curve: one point per day, 0–100% on the vertical axis.
+ * Gaps in `values` (days outside the selection) break the area rather than
+ * drawing through them.
+ */
+export function AreaChart({
+  values,
+  xLabels = [],
+  height = 140,
+  todayIndex,
+  emptyLabel = t("No data yet"),
+}: {
+  values: (number | null)[];
+  xLabels?: { at: number; label: string }[];
+  height?: number;
+  todayIndex?: number;
+  emptyLabel?: string;
+}) {
+  const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
+  const width = 640;
+  const pad = 8;
+  const hasData = values.some((v) => v !== null);
+
+  if (!hasData) {
+    return (
+      <div className="chart-empty" style={{ height }}>
+        {emptyLabel}
+      </div>
+    );
+  }
+
+  const n = Math.max(values.length, 2);
+  const px = (i: number) => pad + ((width - pad * 2) * i) / (n - 1);
+  const py = (v: number) =>
+    pad + (height - pad * 2) * (1 - Math.max(0, Math.min(1, Number.isFinite(v) ? v : 0)));
+  const base = height - pad;
+
+  const runs: { x: number; y: number }[][] = [];
+  let run: { x: number; y: number }[] = [];
+  values.forEach((v, i) => {
+    if (v === null) {
+      if (run.length) runs.push(run);
+      run = [];
+      return;
+    }
+    run.push({ x: px(i), y: py(v) });
+  });
+  if (run.length) runs.push(run);
+
+  return (
+    <div className="area-chart">
+      <div className="area-plot" style={{ height }}>
+        <svg viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="none" aria-hidden="true">
+          <defs>
+            <linearGradient id={`area-${uid}`} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" className="area-stop-top" />
+              <stop offset="100%" className="area-stop-bottom" />
+            </linearGradient>
+          </defs>
+
+          {[0.25, 0.5, 0.75].map((g) => (
+            <line
+              key={g}
+              className="chart-grid"
+              x1={pad}
+              x2={width - pad}
+              y1={pad + (height - pad * 2) * g}
+              y2={pad + (height - pad * 2) * g}
+            />
+          ))}
+
+          {typeof todayIndex === "number" && todayIndex >= 0 && todayIndex < n ? (
+            <line
+              className="chart-now"
+              x1={px(todayIndex)}
+              x2={px(todayIndex)}
+              y1={pad}
+              y2={base}
+            />
+          ) : null}
+
+          {runs.map((points, i) => {
+            const line = points.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ");
+            const area = `M ${points[0].x.toFixed(1)},${base} L ${line.replaceAll(" ", " L ")} L ${points[
+              points.length - 1
+            ].x.toFixed(1)},${base} Z`;
+            return (
+              <g key={i}>
+                <path className="area-fill" d={area} fill={`url(#area-${uid})`} />
+                <polyline className="chart-line" points={line} fill="none" strokeLinejoin="round" />
+              </g>
+            );
+          })}
+        </svg>
+
+        <div className="area-y" aria-hidden="true">
+          <span>100%</span>
+          <span>50%</span>
+          <span>0%</span>
+        </div>
+
+        {xLabels.length ? (
+          <div className="area-x" aria-hidden="true">
+            {xLabels.map((entry) => (
+              <span
+                key={`${entry.at}-${entry.label}`}
+                style={{ left: `${(entry.at / Math.max(1, n - 1)) * 100}%` }}
+              >
+                {entry.label}
+              </span>
+            ))}
+          </div>
+        ) : null}
+      </div>
     </div>
   );
 }

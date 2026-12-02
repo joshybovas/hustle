@@ -58,4 +58,11 @@ export type State = {
 
 export type CellState = "done" | "missed" | "today" | "upcoming" | "off" | "blank";
 
-export type Route = "dashboard" | "habits" | "mood" | "year" | "divine" | "settings";
+export type Route =
+  | "dashboard"
+  | "habits"
+  | "mood"
+  | "year"
+  | "progress"
+  | "divine"
+  | "settings";

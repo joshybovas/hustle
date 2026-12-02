@@ -6,6 +6,7 @@ import {
   Flower2,
   LayoutGrid,
   Settings as SettingsIcon,
+  TrendingUp,
   type LucideIcon,
 } from "lucide-react";
 import type { Route } from "../lib/types";
@@ -19,6 +20,7 @@ const ITEMS: Item[] = [
   { route: "habits", label: "Habits", Icon: CheckCheck },
   { route: "mood", label: "Mood", Icon: Activity },
   { route: "year", label: "Year", Icon: Calendar },
+  { route: "progress", label: "Progress", Icon: TrendingUp },
 ];
 
 /**

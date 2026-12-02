@@ -14,8 +14,10 @@ import {
   monthName,
   addDays,
   dayLabel,
+  diffDays,
   greeting,
   monthDates,
+  monthShortList,
   monthTitle,
   parseISO,
   shiftMonth,
@@ -28,6 +30,7 @@ import {
   monthCompletion,
   perfectDays,
   previousWeekScore,
+  rangeStats,
   scoreChange,
   streakOf,
   weekStats,
@@ -37,7 +40,7 @@ import { resolveNotificationState } from "../lib/native";
 import { affirmationFor } from "../lib/affirmations";
 import { IS_WOMEN } from "../lib/variant";
 import { t } from "../lib/i18n";
-import { Bar, LineChart, Ring, WeekBars } from "./Charts";
+import { AreaChart, Bar, LineChart, Ring, WeekBars } from "./Charts";
 import { DayTimeline } from "./DayTimeline";
 import { Matrix } from "./Matrix";
 import { TodayChecklist } from "./TodayChecklist";
@@ -94,6 +97,30 @@ export function Dashboard({ onOpenReview, onEditHabit, onAddHabit }: Props) {
       }),
     [state, today],
   );
+
+  /* the whole year, one point per day, nothing drawn past today */
+  const yearFrom = `${initial.getFullYear()}-01-01`;
+  const yearSeries = useMemo(() => {
+    const length = diffDays(`${initial.getFullYear()}-12-31`, yearFrom) + 1;
+    return Array.from({ length }, (_, i) => {
+      const date = addDays(yearFrom, i);
+      if (date > today) return null;
+      const c = completionOn(state, date);
+      return c.scheduled ? c.rate : null;
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state, today, yearFrom]);
+
+  const yearStats = useMemo(
+    () => rangeStats(state, yearFrom, today),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [state, today, yearFrom],
+  );
+
+  const yearMonths = monthShortList().map((label, m) => ({
+    at: diffDays(`${initial.getFullYear()}-${String(m + 1).padStart(2, "0")}-01`, yearFrom),
+    label,
+  }));
 
   /* your why — only on the stated triggers, at most once a day */
   const triggers = useMemo(() => {
@@ -398,6 +425,22 @@ export function Dashboard({ onOpenReview, onEditHabit, onAddHabit }: Props) {
           {t("Back to {month}", { month: monthName(initial.getMonth()) })}
         </button>
       ) : null}
+
+      <section className="card year-card" aria-label={t("Year in progress")}>
+        <header className="card-head">
+          <h2 className="card-title">{t("Year in progress")}</h2>
+          <span className="card-sub tabular">{percent(yearStats.done, yearStats.scheduled)}%</span>
+        </header>
+        <AreaChart
+          values={yearSeries}
+          xLabels={yearMonths}
+          todayIndex={diffDays(today, yearFrom)}
+          height={150}
+        />
+        <p className="area-caption tabular">
+          {yearStats.done}/{yearStats.scheduled} <span className="card-sub">{t("so far")}</span>
+        </p>
+      </section>
 
       <p className="sr-only" role="status">
         {previousScore.score === null
